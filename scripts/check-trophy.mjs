@@ -16,7 +16,7 @@ import {
   SCULPTURE_Y,
   ribbonGeometry,
   roundedBoxGeometry,
-} from '../src/components/trophyGeometry.js'
+} from '../src/features/about/models/trophyGeometry.js'
 
 let failures = 0
 

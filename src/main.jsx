@@ -3,8 +3,8 @@ import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 // Base styles first: page stylesheets are imported from their own modules
 // and must be able to override these, not be overridden by them.
-import './index.css'
-import App from './App.jsx'
+import './app/index.css'
+import App from './app/App.jsx'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

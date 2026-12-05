@@ -25,3 +25,17 @@ dist-ssr
 
 # Local scratch / large source assets
 src/WIP/
+
+# Environment files: local secrets never go in git. The examples do.
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+.wrangler/
+
+# Large source masters: kept locally, never committed.
+src/*.MOV
+src/Dashain Tihar Popup.html
+design-handover/*.zip
+src/assets/about/green hue.svg

@@ -1,0 +1,634 @@
+/* Home -- one black hole behind the whole page, seen from three camera
+   stations as it scrolls (scene/). Every rule here is scoped to
+   .home: the site-wide tokens in :root stay as they are for the other pages.
+
+   The palette is the render's own: black (its sky), ivory ink, and champagne,
+   which only ever appears as light (an edge, an underline, a fill), never as
+   a filled block. No blue, teal or green here. Section lengths come from
+   SECTION in scene.js, as the --sec-* custom properties on .home. */
+
+.home {
+  --void: #000;
+  --ink: #ecebe6;
+  --ink-2: rgba(236, 235, 230, 0.66);
+  /* 4.5:1 on black, so it still carries 13-14px text. */
+  --ink-3: rgba(236, 235, 230, 0.52);
+  /* Text not yet lit. */
+  --ink-ghost: rgba(236, 235, 230, 0.14);
+  /* The hero title: warm, where the site-wide mist leans blue. */
+  --mist: #e8e1d5;
+  --white-hot: #f5f2ea;
+  --champagne: #e3d2b5;
+  --gold: #a78b66;
+  --accent: var(--champagne);
+  --bg: #000;
+  --bg-rgb: 0, 0, 0;
+  accent-color: var(--champagne);
+  caret-color: var(--champagne);
+}
+
+/* The page's ground is the render's sky, so nothing seams where the canvas
+   ends or an overscroll shows the document behind it. */
+html:has(.home),
+body:has(.home) {
+  background: #000;
+}
+
+html:has(.home) {
+  scrollbar-color: rgba(236, 235, 230, 0.22) #000;
+}
+
+.home main {
+  position: relative;
+  z-index: 1;
+}
+
+.home a:focus-visible,
+.home button:focus-visible,
+.home [role="button"]:focus-visible {
+  outline: 1px solid var(--champagne);
+  outline-offset: 4px;
+}
+
+.home ::selection {
+  background: rgba(227, 210, 181, 0.28);
+  color: var(--ink);
+}
+
+/* The bar over the page: a plain top shade instead of the glass capsule, which
+   blurred and saturated a moving render under it. It still fades in with
+   is-glass, so the hero at the top is unchanged. */
+.home nav.top::before {
+  inset: 0 0 auto 0;
+  height: 112px;
+  max-width: none;
+  margin: 0;
+  border-radius: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.34) 55%, rgba(0, 0, 0, 0));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  transform: none;
+}
+
+/* ── Hero ─────────────────────────────────────────────────────────────── */
+.home .hero {
+  background: transparent;
+}
+
+/* ── Products: the ring title ─────────────────────────────────────────── */
+/* Sticky frames inside, so nothing above them may clip or scroll. */
+.home .products {
+  padding: 0;
+  overflow: visible;
+}
+
+.products-intro {
+  height: var(--sec-intro, 130svh);
+}
+
+.products-title-frame {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: grid;
+  place-items: center;
+  padding-inline: 16px;
+}
+
+/* Centred in the photon ring, always two lines ("What I've been" / "making"),
+   sized so every glyph clears the ring's inner edge. */
+.home .products-title {
+  margin: 0;
+  max-width: 7.2em;
+  font-family: var(--display-font);
+  font-optical-sizing: auto;
+  font-weight: 300;
+  font-size: clamp(28px, min(4vw, 6.4svh), 64px);
+  line-height: 1;
+  letter-spacing: -0.022em;
+  text-align: center;
+  text-wrap: wrap;
+  color: var(--ink);
+}
+
+@media (max-aspect-ratio: 9/10) {
+  .home .products-title {
+    font-size: clamp(28px, 8.2vw, 56px);
+  }
+}
+
+/* Faded in and out by the scene; at rest it is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  .home .products-title {
+    opacity: 0;
+  }
+}
+
+/* ── Products: the spread ─────────────────────────────────────────────── */
+/* The carousel as it is (its own faces, glows, caption and autoplay), held
+   for a short pin so the orbit station sits behind the front card. The stage
+   takes what the caption leaves of the screen. */
+.products-spread {
+  position: relative;
+  height: calc(100svh + var(--sec-spread-pin, 60vh));
+}
+
+.products-spread-frame {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding: 84px 0 clamp(20px, 3.5svh, 40px);
+}
+
+.products-spread-frame > .wc {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.home .products-spread .wc-stage {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+/* Faded in by the scene as the spread rises toward its pin (--stage). */
+@media (prefers-reduced-motion: no-preference) {
+  .products-spread-frame > .wc {
+    opacity: var(--stage, 0);
+  }
+}
+
+/* No WebGL2: the captions as a list, which may be taller than a screen. */
+.products-spread:has(.wc-list) {
+  height: auto;
+}
+
+.products-spread-frame:has(> .wc-list) {
+  position: relative;
+  height: auto;
+  display: block;
+}
+
+@media (max-width: 767px) {
+  .products-spread {
+    height: calc(100svh + var(--sec-spread-pin-narrow, 50vh));
+  }
+
+  .products-spread-frame {
+    padding: 64px 0 16px;
+  }
+
+  /* The cards keep their size down to a stage 440/720 of the width (the
+     ring's box fits by width above that); the rest of the screen is the
+     caption's, set closer than on a page where it scrolls. */
+  .home .products-spread .wc-stage {
+    min-height: 61.2vw;
+  }
+
+  .home .products-spread .wc-foot {
+    padding-top: 14px;
+    gap: 12px;
+  }
+
+  .home .products-spread .wc-caption {
+    gap: 10px;
+  }
+
+  .home .products-spread .wc-cap-side {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 16px;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 700px) {
+  .products-spread-frame {
+    padding-top: 56px;
+  }
+}
+
+/* ── About ────────────────────────────────────────────────────────────── */
+/* No veil and no padding band: one sentence on the lensed stars. */
+.home .about {
+  min-height: var(--sec-about, 90svh);
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  padding: 0 16px;
+  background: none;
+}
+
+.home .about-copy {
+  margin: 0;
+  max-width: 15.5em;
+  font-family: var(--display-font);
+  font-optical-sizing: auto;
+  font-weight: 300;
+  font-size: clamp(34px, 5.2vw, 80px);
+  line-height: 1.06;
+  letter-spacing: -0.022em;
+  color: var(--ink);
+}
+
+/* The light runs through the sentence in reading order: one gradient, sized
+   by --sweep (0 to 1, scrubbed), clipped to the text and sliced across the
+   line boxes, so each line fills before the next one starts. Its leading edge
+   is champagne; behind it the text is lit ink, ahead of it a ghost. Sized to
+   100% + 1.6em so at 1 the edge has passed the last letter. */
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .home .about-lit {
+    color: transparent;
+    background:
+      linear-gradient(
+          90deg,
+          var(--ink) 0 calc(100% - 1.6em),
+          var(--champagne) calc(100% - 0.5em),
+          rgba(227, 210, 181, 0) 100%
+        )
+        0 0 / calc(var(--sweep, 0) * (100% + 1.6em)) 100% no-repeat,
+      linear-gradient(var(--ink-ghost), var(--ink-ghost));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-box-decoration-break: slice;
+    box-decoration-break: slice;
+  }
+}
+
+.home .about-more {
+  justify-self: start;
+  margin-top: 48px;
+  padding-bottom: 4px;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--ink);
+  border-bottom: 1px solid var(--ink-3);
+  transition: border-color 0.3s var(--ease);
+}
+
+.home .about-more:hover {
+  border-bottom-color: var(--champagne);
+  opacity: 1;
+}
+
+@media (pointer: coarse) {
+  .home .about-more {
+    margin-top: 30px;
+  }
+}
+
+/* ── Contact: the finale ──────────────────────────────────────────────── */
+/* The one centred composition on the page. The frame holds while the disk
+   lights between the title and the address. */
+.finale {
+  position: relative;
+  height: calc(100svh + var(--sec-finale-pin, 50vh));
+}
+
+.finale-frame {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 11svh 16px 9svh;
+  text-align: center;
+}
+
+.finale-title {
+  margin: 0;
+  font-family: var(--display-font);
+  font-optical-sizing: auto;
+  font-weight: 300;
+  font-size: clamp(48px, 9vw, 150px);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.finale-reach {
+  grid-row: 3;
+}
+
+.finale-lede {
+  max-width: 36ch;
+  margin: 0 auto 18px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  text-wrap: balance;
+}
+
+/* Set like the address it replaced: the same type, the same drawn underline. */
+.finale-mail {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.36em;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--display-font);
+  font-optical-sizing: auto;
+  font-weight: 300;
+  font-size: clamp(22px, 2.8vw, 40px);
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+  cursor: pointer;
+  transition: color 0.3s var(--ease);
+}
+
+.finale-mail-arrow {
+  display: inline-block;
+  font-family: var(--sans);
+  font-size: 0.7em;
+  transition: transform 0.35s var(--ease);
+}
+
+.finale-mail:focus-visible {
+  outline: 2px solid rgba(236, 235, 230, 0.85);
+  outline-offset: 10px;
+  border-radius: 4px;
+}
+
+.finale-alt {
+  margin: 22px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.finale-alt a {
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(236, 235, 230, 0.28);
+  overflow-wrap: anywhere;
+  transition: color 0.3s var(--ease);
+}
+
+.finale-alt a:hover {
+  color: var(--champagne);
+  opacity: 1;
+}
+
+/* The underline draws out from the centre as the horizon spreads (--line). */
+.finale-mail::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--champagne) 20%,
+    var(--white-hot) 50%,
+    var(--champagne) 80%,
+    transparent
+  );
+  transform: scaleX(var(--line, 0));
+  transform-origin: 50%;
+}
+
+@media (hover: hover) {
+  .finale-mail:hover {
+    color: var(--champagne);
+    opacity: 1;
+  }
+
+  .finale-mail:hover .finale-mail-arrow {
+    transform: translateX(4px);
+  }
+}
+
+@media (max-width: 767px) {
+  .finale-lede {
+    font-size: 16px;
+  }
+}
+
+/* ── Footer (SiteFooter variant="home") ───────────────────────────────── */
+/* Transparent, a screen tall: the eclipse rests in the empty first row, then
+   the links, then the name from edge to edge. */
+.home .ftr--home {
+  min-height: var(--sec-footer, 100svh);
+  display: grid;
+  padding: 0 16px 20px;
+  border-top: 0;
+  background: transparent;
+}
+
+/* Full width: the site-wide auto margins would stop it stretching in the
+   grid, and a container with no width of its own then collapses to nothing. */
+.ftr--home .ftr-inner {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  display: grid;
+  grid-template-rows: 1fr auto auto auto;
+  container-type: inline-size;
+}
+
+.ftr--home .ftr-row {
+  grid-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 24px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.ftr--home .ftr-row nav,
+.ftr--home .ftr-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+.ftr--home .ftr-row a {
+  color: var(--ink-2);
+  transition: color 0.3s var(--ease);
+}
+
+.ftr--home .ftr-row a:hover {
+  color: var(--ink);
+  opacity: 1;
+}
+
+/* Sized to the footer's own width (100cqi over the name's ~6.9em), so it runs
+   gutter to gutter at every size. Padded so the ascenders and the g's tail
+   sit inside the box the light is painted in; the top margin gives the
+   ascenders' room back, and the tail keeps its own so the line under it
+   clears it. */
+.ftr--home .word {
+  /* Its column too: the Morse line shares this cell, and a row alone would
+     auto-place the name into a new column beside it. */
+  grid-row: 3;
+  grid-column: 1;
+  margin: calc(24px - 0.14em) 0 0;
+  padding: 0.14em 0 0.16em;
+  font-family: var(--display-font);
+  font-optical-sizing: auto;
+  font-weight: 300;
+  font-size: calc(100cqi / 6.9);
+  line-height: 0.8;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+/* Filled with light from above, as if lit by the eclipse hanging over it
+   (--fill, played by the scene once the name's Morse has been sent):
+   white-hot at the top, ink, and a champagne lower edge at the fill line. */
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .ftr--home .word {
+    color: transparent;
+    background:
+      linear-gradient(
+          180deg,
+          var(--white-hot),
+          var(--ink) 30%,
+          var(--ink) calc(100% - 0.12em),
+          var(--champagne) calc(100% - 0.04em),
+          rgba(227, 210, 181, 0)
+        )
+        0 0 / 100% var(--fill, 0%) no-repeat,
+      linear-gradient(var(--word-ghost, var(--ink-ghost)), var(--word-ghost, var(--ink-ghost)));
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+}
+
+/* The name's Morse, sent before the name itself: a line of marks laid in
+   Morse's units across the name's own width, centred on its lowercase. Faint
+   while it waits; each mark flashes white-hot for exactly its length as it is
+   keyed (is-on, set by the scene), then holds a champagne afterglow
+   (is-sent). Once the message ends the line goes out as the name fills. */
+.ftr--home .word-code {
+  --u: calc(100cqi / var(--units, 105));
+  --mark: max(2.5px, calc(var(--u) * 0.5));
+  grid-row: 3;
+  grid-column: 1;
+  align-self: start;
+  display: flex;
+  gap: calc(var(--u) * 3);
+  /* The name's top margin and padding, then half its x-height down. */
+  margin-top: calc(24px + 0.5em * 0.8);
+  font-size: calc(100cqi / 6.9);
+  height: 0;
+  align-items: center;
+  pointer-events: none;
+}
+
+.ftr--home .mc-letter {
+  display: flex;
+  align-items: center;
+  gap: var(--u);
+}
+
+.ftr--home .mc-mark {
+  flex: none;
+  height: var(--mark);
+  margin-inline: calc((var(--u) - var(--mark)) / 2);
+  border-radius: var(--mark);
+  background: rgba(236, 235, 230, 0.16);
+  transition:
+    background-color 0.36s ease-out,
+    box-shadow 0.36s ease-out;
+}
+
+.ftr--home .mc-dot {
+  width: var(--mark);
+}
+
+.ftr--home .mc-dash {
+  width: calc(var(--u) * 2 + var(--mark));
+}
+
+.ftr--home .mc-mark.is-sent {
+  background: rgba(227, 210, 181, 0.62);
+}
+
+.ftr--home .mc-mark.is-on {
+  background: var(--white-hot);
+  box-shadow:
+    0 0 calc(var(--mark) * 1.5) rgba(245, 242, 234, 0.85),
+    0 0 calc(var(--mark) * 5) rgba(227, 210, 181, 0.45);
+  transition: none;
+}
+
+/* With motion the name waits unseen behind its code (no ghost), and appears
+   only as the light fills it. */
+@media (prefers-reduced-motion: no-preference) {
+  .home .ftr--home {
+    --word-ghost: transparent;
+  }
+}
+
+.ftr--home .baseline {
+  grid-row: 4;
+  display: block;
+  margin: 0;
+  padding-top: 12px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+@media (max-width: 767px) {
+  .ftr--home .ftr-row {
+    font-size: 15px;
+  }
+}
+
+/* ── Reduced motion ───────────────────────────────────────────────────── */
+/* No scrubbing: the type is at rest, the light has finished its sweep, and
+   the spread is one screen with no pin. The sticky title and finale frames
+   stay: they are layout, not motion. */
+@media (prefers-reduced-motion: reduce) {
+  .products-spread {
+    height: auto;
+  }
+
+  .products-spread-frame {
+    position: relative;
+  }
+
+  .home .about-lit {
+    --sweep: 1;
+  }
+
+  .finale-frame {
+    --line: 1;
+  }
+
+  .home .ftr--home {
+    --fill: 100%;
+  }
+
+  .ftr--home .word-code {
+    display: none;
+  }
+
+  .home .about-more,
+  .finale-mail,
+  .finale-mail-arrow,
+  .ftr--home .ftr-row a {
+    transition: none;
+  }
+}

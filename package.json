@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "check:trophy": "node scripts/check-trophy.mjs",
     "optimize:images": "node scripts/optimize-images.mjs",
-    "optimize:models": "node scripts/optimize-models.mjs"
+    "optimize:models": "node scripts/optimize-models.mjs",
+    "render:blackhole": "node scripts/render-blackhole.mjs",
+    "render:poster": "node scripts/render-blackhole-poster.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "^9.7.0",
@@ -22,7 +24,8 @@
     "react-router-dom": "^7.18.3",
     "split-type": "^0.3.4",
     "three": "^0.182.0",
-    "tweakpane": "^4.0.5"
+    "tweakpane": "^4.0.5",
+    "vgpu": "^0.6.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -31,7 +34,9 @@
     "@gltf-transform/functions": "^4.5.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
+    "@vgpu/wgsl": "^0.6.0",
     "@vitejs/plugin-react": "^6.0.1",
+    "@webgpu/types": "^0.1.74",
     "autoprefixer": "^10.5.0",
     "eslint": "^10.2.1",
     "eslint-plugin-react-hooks": "^7.1.1",
@@ -39,6 +44,7 @@
     "globals": "^17.5.0",
     "meshoptimizer": "^1.2.0",
     "playwright": "^1.63.0",
+    "pngjs": "^7.0.0",
     "postcss": "^8.5.10",
     "vite": "^8.0.10"
   }

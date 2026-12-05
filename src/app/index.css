@@ -1,0 +1,1403 @@
+/* Type — one workhorse, one display voice, one mono.
+
+   WORKHOSE (--sans): Geist. Same lineage as Inter — a neutral, high-x-height
+   grotesk built for screens — so it does Inter's job without being the
+   typeface every other site is set in. Falls back to the platform face
+   (SF Pro on Apple, Segoe on Windows) if it fails to load.
+
+   DISPLAY (--display-font): Zodiak (Indian Type Foundry, free for commercial
+   use via Fontshare) at 300. A high-contrast serif with knife-cut wedge
+   terminals: its hairlines thin out the way the black hole's photon ring
+   does, so the headlines belong to the hero instead of shouting over it.
+   Picked over Boska 300 (too fragile at 22px), Basteleur Moonlight (lovely,
+   but its calligraphic quirks argue with a physically rendered image) and
+   Panchang 300 (the stock "space" extended sans) on the real page. Replaced
+   Schibsted Grotesk 800, which read as a generic agency heavyweight here.
+
+   MONO (--mono): Fragment Mono, kept — it was already the best-chosen face
+   on the site and it carries the small label voice. */
+
+/* Self-hosted rather than pulled from Fontshare's CDN: no third-party request
+   (and no visitor IP handed to it), and index.html preloads this exact URL so
+   the hero headline is not waiting on CSS discovery. One variable file covers
+   every weight a page asks for, so nothing is ever faux-bolded. */
+@font-face {
+  font-family: "Zodiak";
+  src: url("/fonts/Zodiak-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+/* The font request itself now lives in index.html as a <link>, alongside a
+   preconnect to both Google Fonts origins. A remote @import here is the worst
+   place for it: Vite leaves it verbatim at the top of the built CSS, so the
+   browser cannot even discover the font URL until it has downloaded and parsed
+   the whole app stylesheet, and only then opens two cold connections. As a
+   <link> in the document head the preload scanner sees it immediately and the
+   two stylesheets download in parallel. */
+
+:root {
+  /* Colour. The name is the palette: a near-black ground the hero's void
+     melts into, ivory ink (the disk's white, not screen white), and the two
+     hues greenhueblues is named for, each with one job.
+       blue  = the way through: links, focus, labels that name things, contact
+       green = where you are: the current page, the active stage or year
+     Everything else is ink at an alpha, so tints come from these triplets
+     (rgba(var(--fg-rgb), .x)) rather than from loose rgba() values. */
+  --bg: #050506;
+  --bg-rgb: 5, 5, 6;
+  --surface: #0f1012;
+  --fg: #ecebe6;
+  --fg-rgb: 236, 235, 230;
+  --fg-mute: rgba(var(--fg-rgb), 0.7);
+  --fg-dim: rgba(var(--fg-rgb), 0.52);
+  --line: rgba(var(--fg-rgb), 0.15);
+  --blue: #5fa8e0;
+  --blue-rgb: 95, 168, 224;
+  --green: #8fc58a;
+  --green-rgb: 143, 197, 138;
+  /* Ivory with a third of the blue in it. Display type over the heroes: it
+     keeps a cool note against the warm disk without reading as a link. */
+  --mist: #bcd5e6;
+  /* Halfway between the two, for blends that cross from one to the other. */
+  --teal-rgb: 119, 183, 181;
+  --accent: var(--blue);
+  --accent-green: var(--green);
+  --sans: "Geist", -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: "Fragment Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --devanagari: "Noto Sans Devanagari", "Fragment Mono", ui-monospace, monospace;
+  /* Display voice. A light serif only needs a little negative tracking at
+     size; pulled as hard as the old grotesk, its serifs start to touch.
+     --display-tracking is for the big moments (hero, statement, CTA);
+     --display-tracking-sm for mid-size display (bio lead, marquee), where
+     hairlines need the extra room. */
+  --display-font: "Zodiak", Georgia, "Times New Roman", serif;
+  --display-weight: 300;
+  --display-tracking: -0.022em;
+  --display-tracking-sm: -0.012em;
+  --max: 1600px;
+  --pad-x: 16px;
+  /* The nav capsule's interior padding. 28px is not arbitrary: the capsule is
+     the bar's height less its 8px inset top and bottom, about 56px, and a
+     border-radius of 999px on that clamps to a 28px corner. Anything smaller
+     and the last label ends where the corner is already curving away from it.
+
+     Applied as real padding on .inner rather than left to the difference
+     between two max-widths. That difference is zero on every viewport narrower
+     than the caps themselves — which is most of them, laptops included — and
+     the labels then sit flat on the rim. */
+  --nav-inset: 28px;
+  --section-y: clamp(80px, 10vw, 160px);
+  --hero-size: clamp(22px, 2.8vw, 40px);
+  --display: clamp(40px, 5vw, 70px);
+  --huge: clamp(44px, 7.2vw, 112px);
+  --body: 1.125rem;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+[data-density="compact"] {
+  --section-y: clamp(56px, 7vw, 110px);
+}
+
+[data-density="airy"] {
+  --section-y: clamp(120px, 14vw, 220px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* iOS Safari inflates text in landscape unless told not to; the site sets its
+     own fluid sizes and does not want that second, invisible scale factor. */
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Unconditional smooth scroll was the one piece of motion a reduced-motion
+   reader could not escape: Lenis bows out for them in App.jsx, which left this
+   rule as the only thing still animating the scroll position. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+/* The parts of the page the browser draws, in the house colours rather than
+   its defaults: dark form controls and scrollbars, a blue caret and checkbox,
+   and a selection that reads as the brand's blue under ivory text. */
+html {
+  color-scheme: dark;
+  accent-color: var(--blue);
+  scrollbar-color: rgba(var(--fg-rgb), 0.22) var(--bg);
+}
+
+body {
+  caret-color: var(--blue);
+}
+
+::selection {
+  background: rgba(var(--blue-rgb), 0.38);
+  color: var(--fg);
+}
+
+body {
+  font-family: var(--sans);
+  font-size: var(--body);
+  line-height: 1.2;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: opacity .25s var(--ease), color .25s var(--ease);
+}
+
+/* Was ungated, so on iOS the 0.7 latched onto the last-tapped link and stayed
+   there until something else was tapped. */
+@media (hover: hover) {
+  a:hover {
+    opacity: 0.7;
+  }
+}
+
+/* :focus-visible, not :focus -- a mouse click should not leave a ring behind.
+   Not one nav or footer link had an authored focus style before this. */
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.wrap {
+  max-width: var(--max);
+  margin-inline: auto;
+  padding-inline: var(--pad-x);
+}
+
+.fx-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  /* A breath of the sea blue at the centre, then the ground. It used to be an
+     indigo glow, a third blue that matched neither accent. */
+  background: radial-gradient(circle at 50% 40%, rgba(var(--blue-rgb), 0.07), rgba(var(--bg-rgb), 0.8) 48%, var(--bg) 100%);
+}
+
+.fx-bg-ogl,
+.fx-bg-psy {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.fx-bg-ogl canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+.fx-bg-psy {
+  mix-blend-mode: screen;
+  opacity: 1;
+}
+
+/* Off-screen until focused, then it lands over the nav as a normal-looking
+   control. Positioned fixed so it is not affected by whatever the current
+   route's hero is doing, and given a z-index above the nav's own stacking
+   context so it cannot appear behind the glass bar. `main:focus` is silenced
+   because the skip target is focused programmatically, and a focus ring around
+   the entire page is noise rather than information. */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--fg);
+  color: var(--bg);
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  /* Kept in the layout (not display:none) so assistive tech still reaches it,
+     but pulled out of sight until it is focused. */
+  transform: translateY(-150%);
+  transition: transform .18s var(--ease, ease);
+}
+
+.skip-link:focus-visible,
+.skip-link:focus {
+  transform: translateY(0);
+  outline: 2px solid var(--bg);
+  outline-offset: 2px;
+}
+
+main:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skip-link { transition: none; }
+}
+
+nav.top,
+.hero,
+.about,
+.work-sect,
+.index-sect,
+.blog-sect,
+.cta,
+footer {
+  position: relative;
+  z-index: 1;
+}
+
+nav.top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  background: transparent;
+  padding: 22px var(--pad-x);
+}
+
+/* Liquid glass. The material is a pseudo-element rather than the bar's own
+   background so it can be a floating capsule inset from the fixed full-bleed
+   nav, and so it can fade in without touching the bar's box (see
+   useScrolledPastHero — a nav that resized would chase its own threshold).
+   The look is three layers: a backdrop blur that also lifts saturation so the
+   page reads as refracted rather than greyed, a top-lit gradient, and inset
+   hairlines that give the capsule a lit upper rim and a hint of bounce along
+   the bottom. */
+nav.top::before {
+  content: "";
+  position: absolute;
+  inset: 8px var(--pad-x);
+  max-width: calc(var(--max) + var(--nav-inset) * 2);
+  margin-inline: auto;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    rgba(var(--fg-rgb), 0.14),
+    rgba(var(--fg-rgb), 0.05) 46%,
+    rgba(var(--fg-rgb), 0.02)
+  );
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(var(--fg-rgb), 0.42),
+    inset 0 -1px 0 rgba(var(--fg-rgb), 0.1),
+    inset 0 0 0 1px rgba(var(--fg-rgb), 0.1),
+    0 14px 38px rgba(0, 0, 0, 0.34);
+  opacity: 0;
+  transform: translateY(-8px) scale(0.985);
+  transition:
+    opacity 0.5s var(--ease),
+    transform 0.5s var(--ease);
+  pointer-events: none;
+}
+
+nav.top.is-glass::before {
+  opacity: 1;
+  transform: none;
+}
+
+/* No backdrop-filter (older Firefox): carry the same shape on a tinted panel
+   so the bar still separates from the content sliding under it. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  nav.top::before {
+    background: rgba(15, 16, 18, 0.88);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  nav.top::before {
+    transform: none;
+    transition: opacity 0.2s linear;
+  }
+}
+
+/* Positioned so it paints above nav.top::before: the capsule is absolutely
+   positioned, and an in-flow .inner would otherwise sit underneath its glass.
+   The bar is the wordmark at one end and the Menu button (RevealMenu) at the
+   other. */
+nav.top .inner {
+  position: relative;
+  z-index: 1;
+  /* Same outer box as the capsule above, with the clearance taken out of the
+     inside. --max stays the width the contents are laid out in, which is what
+     keeps the bar on the same grid as the page under it. */
+  max-width: calc(var(--max) + var(--nav-inset) * 2);
+  padding-inline: var(--nav-inset);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  color: var(--fg);
+}
+
+nav.top .brand {
+  font-weight: 700;
+  font-size: 28px;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+
+.hero {
+  position: relative;
+  /* svh, not vh: vh is the address-bar-hidden height, so a vh-tall hero starts
+     out taller than the screen it is on and the bottom-anchored copy begins
+     below the fold. The plain vh line is the fallback for engines without svh
+     and is deliberately first.
+
+     `min-height: 640px` went with it. Its job was to stop short desktop windows
+     crushing the hero, but it is a hard floor with no escape, so on a landscape
+     phone (740x360) it made the hero 640px tall inside a 360px viewport -- and it
+     is inert at every desktop size the site actually sees. */
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.hero .bg {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+}
+
+.hero .copy {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 36px;
+  z-index: 1;
+  padding-inline: var(--pad-x);
+  max-width: var(--max);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 24px;
+}
+
+.hero h1 {
+  margin: 0;
+  font-family: var(--display-font);
+  font-optical-sizing: auto;
+  font-weight: var(--display-weight);
+  font-size: var(--hero-size);
+  letter-spacing: var(--display-tracking);
+  line-height: 1.05;
+  color: var(--mist);
+  max-width: 22ch;
+  text-wrap: balance;
+}
+
+.hero h1 .line {
+  display: block;
+  overflow: hidden;
+}
+
+.hero h1 .line .inner {
+  display: inline-block;
+}
+
+.hero h1 .line.in .inner {
+  animation: heroLineIn 1s cubic-bezier(.22, .7, .18, 1) forwards;
+}
+
+.hero h1 .line:nth-child(1) .inner { animation-delay: .05s; }
+.hero h1 .line:nth-child(2) .inner { animation-delay: .20s; }
+.hero h1 .line:nth-child(3) .inner { animation-delay: .34s; }
+
+@keyframes heroLineIn {
+  from { transform: translateY(110%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.hero .scroll {
+  font-weight: 500;
+  font-size: 18px;
+}
+
+.hero .scroll .par {
+  color: var(--fg-dim);
+}
+
+.about {
+  background: rgba(var(--bg-rgb), 0.52);
+  padding-block: clamp(140px, 20vw, 260px);
+  position: relative;
+  z-index: 2;
+}
+
+.about p {
+  margin: 0;
+  font-family: var(--display-font);
+  font-optical-sizing: auto;
+  font-weight: var(--display-weight);
+  font-size: clamp(36px, 6vw, 88px);
+  letter-spacing: var(--display-tracking);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.about p .w {
+  color: rgba(var(--fg-rgb), .18);
+  transition: color .3s var(--ease);
+}
+
+.about p .w.lit {
+  color: var(--fg);
+}
+
+.work-head .label {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--fg-dim);
+}
+
+/* Contact ------------------------------------------------------------------
+   The closing section, and the only place on the site asking for something
+   back, so it is the one moment that gets a material of its own: chrome.
+
+   Built from the same parts as the hero's iridescence — oversized, heavily
+   blurred colour layers under `mix-blend-mode: screen` — but with the ramp
+   pushed to metal, and the metal is the name: deep sea blue through to moss
+   green, with ivory-blue on the crests. No violet or magenta, which matched
+   nothing else on the page.
+
+   Everything here animates only transform, opacity and background-position,
+   and the whole section is paused unless [data-live] is present — the section
+   component sets that from an IntersectionObserver, so a reader who has
+   scrolled past is not paying for metal they cannot see. */
+
+.cta {
+  position: relative;
+  /* Above the 1 the section group above assigns. The banner closes all three
+     routes now, and on About it follows the Experience timeline's sticky
+     stage — which is what the .about-contact rule this replaced was clearing
+     with a 2 of its own. */
+  z-index: 2;
+  isolation: isolate;
+  overflow: hidden;
+  /* A hair darker and cooler than --bg: the screen-blended
+     chrome above needs a floor dark enough that the unlit parts of the ramp
+     stay black instead of coming up grey. */
+  background: #040607;
+  /* Hairlines top and bottom. The band runs edge to edge, so it has no left or
+     right rim to light — these two rules are the whole of its frame, and what
+     separate it from the About copy above and the footer below. */
+  border-block: 1px solid rgba(var(--fg-rgb), .08);
+  /* Banner proportions. The old top value was sized for a section that filled
+     most of a viewport; a band takes its height from the copy instead. The
+     inline gutter is kept here rather than left to .wrap because .cta is no
+     longer .wrap — the max-width moved to .cta-inner below so the material can
+     reach both edges of the viewport. */
+  padding: clamp(56px, 7vw, 104px) var(--pad-x);
+}
+
+.cta-inner {
+  position: relative;
+  z-index: 2;
+  /* .wrap's job, done here instead, so the eyebrow still lines up with the
+     hero above and the footer below even though the band behind it does not. */
+  max-width: var(--max);
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  /* Bottom-aligned so the address sits on the lede's last line rather than
+     floating against the middle of the block. */
+  align-items: flex-end;
+  justify-content: space-between;
+  /* Also the vertical gap once the address wraps under the copy. */
+  gap: clamp(28px, 4vw, 64px);
+}
+
+.cta-copy {
+  /* min-width: 0 so the headline can shrink within its column instead of
+     shoving the address onto its own row early. */
+  min-width: 0;
+  flex: 1 1 min(100%, 34ch);
+  /* A column rather than plain blocks so the children's margins do not
+     collapse. The headline's negative bottom margin offsets its own descender
+     padding; collapsed against the lede's top margin it would eat that gap
+     instead, and the copy would close up by roughly a fifth of a line. */
+  display: flex;
+  flex-direction: column;
+}
+
+/* Liquid chrome ------------------------------------------------------------ */
+
+/* The material is folded silk: a near-black surface with a few bright specular
+   ridges across it and a fast falloff either side. The reference is roughly
+   three-quarters black, and that ratio is the whole effect — the ridges only
+   read as ridges because there is a lot of unlit surface around them.
+
+   Two rules follow from it, and both were wrong in the first pass here. The
+   lit shapes have to be small relative to the box: this band is about 5:1, so
+   an ellipse sized in percentages covers far more of it than the same numbers
+   would cover on the 16:9 the values were picked for. And they have to sit
+   apart from each other, because mix-blend-mode: screen is additive — three
+   overlapping pools do not read as depth, they sum to a flat bright wash.
+
+   contrast() then shapes what is left, pushing mid-tones down into the black
+   and pulling the crests up. It only works while there is unlit surface for it
+   to push down; over a full-coverage wash it just saturates. Hence the modest
+   132% rather than something more dramatic.
+
+   The background is opaque rather than inherited: contrast() on a transparent
+   layer crushes the alpha too and leaves grey fringes, and the screen-blended
+   children need an explicit black to blend against. */
+.cta-chrome {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: #040607;
+  filter: contrast(132%) saturate(118%);
+}
+
+/* The material blooms from the right of the band and is held off the left,
+   where the headline and lede sit. Without this the ridges run straight under
+   the copy and there is no contrast left to read it by — which is also why
+   every lit shape below is positioned past the halfway mark. */
+.cta-chrome::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,
+    #040607 0%,
+    rgba(4, 6, 7, .94) 20%,
+    rgba(4, 6, 7, .62) 40%,
+    rgba(4, 6, 7, .18) 60%,
+    rgba(4, 6, 7, 0) 74%);
+}
+
+.cta-chrome-flow,
+.cta-chrome-sheen,
+.cta-chrome-ribbon {
+  position: absolute;
+  /* Oversized so the drift never exposes an edge. */
+  inset: -40%;
+  display: block;
+  mix-blend-mode: screen;
+  will-change: transform;
+}
+
+/* The haze between the folds: the colour the ridges are cut from. Three pools
+   kept small and set apart so they tint rather than merge. */
+.cta-chrome-flow {
+  opacity: .55;
+  filter: blur(44px);
+  background:
+    radial-gradient(32% 74% at 70% 26%, rgba(30, 110, 210, .60) 0%, transparent 60%),
+    radial-gradient(28% 64% at 90% 72%, rgba(40, 170, 150, .48) 0%, transparent 62%),
+    radial-gradient(24% 58% at 56% 98%, rgba(110, 190, 110, .42) 0%, transparent 60%);
+}
+
+/* The ridges. Irregular stops rather than a repeating gradient: evenly spaced
+   bands read as corduroy, and the reference has a handful of creases at
+   unequal intervals. The low blur is what lets contrast() find an edge. */
+.cta-chrome-sheen {
+  opacity: .6;
+  filter: blur(13px);
+  background:
+    linear-gradient(102deg,
+      transparent 44%,
+      rgba(50, 120, 230, .40) 53%,
+      rgba(110, 190, 255, .70) 56.5%,
+      rgba(225, 245, 255, .55) 58.5%,
+      rgba(70, 150, 230, .42) 61%,
+      transparent 67%,
+      transparent 75%,
+      rgba(120, 210, 150, .48) 80.5%,
+      rgba(200, 245, 205, .42) 83%,
+      transparent 89%);
+}
+
+/* The fold. Two very elongated ellipses laid across the ridges — this is what
+   gives the surface its lobes rather than flat stripes on a dark ground. */
+.cta-chrome-ribbon {
+  opacity: .6;
+  filter: blur(24px);
+  background:
+    radial-gradient(42% 17% at 72% 44%, rgba(90, 170, 255, .66) 0%, rgba(40, 110, 220, .26) 48%, transparent 74%),
+    radial-gradient(34% 13% at 86% 66%, rgba(130, 220, 160, .50) 0%, transparent 72%);
+  transform: rotate(-9deg);
+}
+
+/* Slow drift rather than rotation. The layers are directional now — spinning a
+   set of diagonal creases through a full turn would read as a rotating disc,
+   which is the one thing the ridges are there to avoid. The travel is small so
+   the pools stay on their own side of the band and never stack up. */
+.cta[data-live] .cta-chrome-flow { animation: cta-flow 34s ease-in-out infinite alternate; }
+.cta[data-live] .cta-chrome-sheen { animation: cta-sheen 26s ease-in-out infinite alternate; }
+.cta[data-live] .cta-chrome-ribbon { animation: cta-ribbon 21s ease-in-out infinite alternate; }
+
+@keyframes cta-flow {
+  from { transform: translate3d(-3%, -2%, 0) scale(1); }
+  to { transform: translate3d(3%, 2%, 0) scale(1.08); }
+}
+
+/* Along the creases, so they slide rather than cross themselves. */
+@keyframes cta-sheen {
+  from { transform: translate3d(-5%, 1.5%, 0); }
+  to { transform: translate3d(5%, -1.5%, 0); }
+}
+
+@keyframes cta-ribbon {
+  from { transform: translate3d(-6%, -3%, 0) rotate(-13deg); }
+  to { transform: translate3d(6%, 3%, 0) rotate(-4deg); }
+}
+
+/* Copy --------------------------------------------------------------------- */
+
+.cta-title {
+  margin: 0;
+  font-family: var(--display-font);
+  font-optical-sizing: auto;
+  font-weight: var(--display-weight);
+  /* Stepped down from --huge: the headline shares the band with the address
+     now, so it is sized for its own column rather than for the full width. */
+  font-size: clamp(36px, 4.6vw, 72px);
+  letter-spacing: var(--display-tracking);
+  line-height: .94;
+  max-width: 14ch;
+  /* background-clip: text paints only inside the element's background box, and
+     a .94 line-height puts the bottom of that box above the descender of the
+     "g" in "together" on the last line. Unpainted, and with the transparent
+     text-fill below, that part of the glyph is simply not drawn — the letter
+     reads as cut off rather than as a missing colour.
+
+     The padding extends the paint area past the baseline; the matching
+     negative margin gives the space back so the lede does not move. Both are
+     in em so they track the clamp on font-size. */
+  padding-bottom: .2em;
+  margin-bottom: -.2em;
+
+  color: var(--fg);
+}
+
+.cta-lede {
+  margin: clamp(20px, 2.4vw, 30px) 0 0;
+  max-width: 42ch;
+  font-size: var(--body);
+  line-height: 1.5;
+  color: var(--fg-mute);
+}
+
+/* The address -------------------------------------------------------------- */
+
+/* The address and the profiles are one block: both answer "how do I reach you",
+   and stacking them keeps the icons tied to the button instead of leaving them
+   floating somewhere else in the band. .cta-inner bottom-aligns its children, so
+   it is this block's last row that lines up with the lede's last line. */
+.cta-reach {
+  display: flex;
+  flex-direction: column;
+  /* Right-aligned to match where the address sits in the row; the wrapped
+     layout below flips it back to the text edge. */
+  align-items: flex-end;
+  gap: clamp(16px, 1.6vw, 22px);
+}
+
+.cta-social {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* These moved here out of the nav bar, where three profile links were competing
+   with three routes in a bar that has to survive a 360px screen. As icons they
+   read as a secondary way to reach the same person, under the primary one. */
+.cta-social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* 44px square: the smallest controls in the section, and the design system
+     asks for >= 40px on touch. */
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--fg-rgb), .14);
+  background: rgba(var(--fg-rgb), .04);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  backdrop-filter: blur(10px) saturate(150%);
+  /* --fg-mute, not --fg-dim: the design system reserves 50% white for
+     non-essential meta, and these are controls sitting on a busy,
+     brightly-lit band. */
+  color: var(--fg-mute);
+  transition:
+    color .3s var(--ease),
+    border-color .3s var(--ease),
+    background .3s var(--ease),
+    transform .3s var(--ease);
+}
+
+.cta-social-link svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+}
+
+@media (hover: hover) {
+  .cta-social-link:hover {
+    /* The global `a:hover { opacity: .7 }` would dim the glyph at the moment the
+       rim lights up, which reads as the icon retreating from the pointer. */
+    opacity: 1;
+    color: var(--fg);
+    border-color: rgba(var(--fg-rgb), .32);
+    background: rgba(var(--fg-rgb), .09);
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta-social-link {
+    transition: color .2s linear, border-color .2s linear, background .2s linear;
+  }
+
+  .cta-social-link:hover {
+    transform: none;
+  }
+}
+
+/* Once .cta-inner has wrapped, this block is full width under the copy, so it
+   lines up with the text rather than with the far edge of the band. */
+@media (max-width: 810px) {
+  .cta-reach {
+    align-items: flex-start;
+  }
+}
+
+.cta-mail {
+  display: inline-block;
+  /* Spacing is .cta-inner's gap in both the row and the wrapped layout. This
+     is only an optical nudge — flex-end lines the capsule's border box up with
+     the lede's, which leaves it sitting a shade low against the text. */
+  margin-bottom: clamp(0px, .5vw, 8px);
+  border-radius: 999px;
+  text-decoration: none;
+  /* The rim is a gradient, so it is drawn as a padded background pair: this
+     outer layer is the lit edge, the face below is the dark capsule. */
+  padding: 1px;
+  background:
+    linear-gradient(140deg,
+      rgba(var(--fg-rgb), .85) 0%,
+      rgba(150, 205, 255, .5) 26%,
+      rgba(var(--fg-rgb), .12) 50%,
+      rgba(var(--green-rgb), .4) 76%,
+      rgba(var(--fg-rgb), .7) 100%);
+  transition: transform .4s var(--ease), box-shadow .4s var(--ease);
+}
+
+.cta-mail-face {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px clamp(22px, 2.4vw, 32px);
+  border-radius: inherit;
+  overflow: hidden;
+  background: linear-gradient(160deg, #17181c 0%, #0f1013 55%, #141519 100%);
+  font-family: var(--mono);
+  font-size: clamp(14px, 1.35vw, 17px);
+  letter-spacing: -.01em;
+  color: var(--fg);
+}
+
+/* The sweep. Parked off the left edge and sent across on hover or focus — the
+   same gesture as light moving over a curved metal surface. */
+.cta-mail-face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-120%);
+  background: linear-gradient(105deg,
+    transparent 0%,
+    rgba(var(--fg-rgb), .06) 36%,
+    rgba(var(--fg-rgb), .3) 50%,
+    rgba(var(--fg-rgb), .06) 64%,
+    transparent 100%);
+}
+
+.cta-mail-text,
+.cta-mail-arrow {
+  position: relative;
+  z-index: 1;
+}
+
+.cta-mail-arrow {
+  color: var(--accent);
+  transition: transform .4s var(--ease);
+}
+
+.cta-mail:hover,
+.cta-mail:focus-visible {
+  transform: translateY(-2px);
+  box-shadow:
+    0 10px 34px rgba(0, 0, 0, .5),
+    0 0 22px rgba(var(--blue-rgb), .28);
+}
+
+.cta-mail:hover .cta-mail-face::before,
+.cta-mail:focus-visible .cta-mail-face::before {
+  transform: translateX(120%);
+  transition: transform .9s var(--ease);
+}
+
+.cta-mail:hover .cta-mail-arrow,
+.cta-mail:focus-visible .cta-mail-arrow {
+  transform: translateX(4px);
+}
+
+.cta-mail:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* Below this there is not enough width for the headline and the address to sit
+   side by side, so the address drops under the copy and both go full width.
+   flex-wrap would get there on its own, but only after squeezing the headline
+   into a very narrow column first. */
+@media (max-width: 900px) {
+  .cta-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .cta-copy {
+    flex-basis: auto;
+  }
+
+  .cta-mail {
+    margin-bottom: 0;
+  }
+}
+
+/* A reader who has asked for less movement gets the material, not the motion:
+   the chrome still fills the band and tints the headline, and the capsule
+   still lights up, but nothing loops. */
+@media (prefers-reduced-motion: reduce) {
+  .cta-chrome-flow,
+  .cta-chrome-sheen,
+  .cta-chrome-ribbon,
+  .cta-title {
+    animation: none !important;
+  }
+
+  .cta-mail,
+  .cta-mail-arrow,
+  .cta-mail-face::before {
+    transition: none;
+  }
+}
+
+footer {
+  background: rgba(var(--bg-rgb), 0.7);
+  padding: 40px var(--pad-x) 32px;
+  border-top: 1px solid var(--line);
+}
+
+footer .ftr-inner {
+  max-width: var(--max);
+  margin-inline: auto;
+}
+
+footer .cols {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  padding-bottom: 56px;
+}
+
+footer .col .h {
+  color: var(--fg-dim);
+  font-family: var(--mono);
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+footer .col a {
+  display: block;
+  padding: 4px 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+/* Set in the display face so every page closes in the same voice as its
+   headlines. A touch tighter than --display-tracking: at 176px the serif's
+   own sidebearings open up more than they do at headline size. */
+footer .word {
+  font-family: var(--display-font);
+  font-weight: var(--display-weight);
+  line-height: .9;
+  letter-spacing: -0.03em;
+  font-size: clamp(64px, 11.5vw, 176px);
+}
+
+footer .baseline {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 8px;
+  color: var(--fg-dim);
+  font-size: 13px;
+}
+
+.about-more {
+  display: inline-block;
+  margin-top: clamp(40px, 5vw, 72px);
+  font-size: 18px;
+  font-weight: 500;
+  border-bottom: 1px solid var(--fg);
+  padding-bottom: 4px;
+}
+
+.about-story {
+  position: relative;
+  z-index: 2;
+  background: var(--bg);
+  padding-block: clamp(72px, 8vw, 120px);
+}
+
+.leader-row .name {
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--fg);
+}
+
+@media (max-width: 600px) {
+
+  .leader-row .name {
+    grid-column: 1;
+  }
+
+  .leaders-header .name {
+    grid-column: 1;
+  }}
+
+@media (max-width: 810px) {
+  /* The capsule is shorter at this width because the wordmark is, so there is
+     less corner to clear, and 28px a side is width the wordmark and the Menu
+     button need more than the rim does. */
+  :root {
+    --nav-inset: 18px;
+  }
+
+  nav.top .brand {
+    font-size: 22px;
+  }
+
+  .hero .copy { grid-template-columns: 1fr; gap: 12px; }
+  /* The 22ch measure is tuned for the desktop line lengths the three authored
+     breaks assume; below 810 it forces a second wrap inside lines written to be
+     one line each. */
+  .hero h1 { max-width: none; }
+  footer .cols { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --section-y: clamp(56px, 10vw, 80px);
+  }
+
+  nav.top {
+    padding: 14px var(--pad-x);
+  }
+
+  nav.top::before {
+    inset: 5px var(--pad-x);
+    border-radius: 22px;
+  }
+
+  nav.top .brand {
+    font-size: 17px;
+  }
+
+  .about {
+    padding-block: clamp(72px, 14vw, 120px);
+  }
+
+  footer .cols {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding-bottom: 32px;
+  }
+
+  /* The base rule is clamp(64px, 11.5vw, 176px), pinned to its 64px floor from
+     557px down -- so the old clamp(36px, 9vw, 64px) dropped the wordmark from
+     64px to 43px across the single pixel between 481 and 480. This meets the
+     base rule exactly at 480 and then tracks the viewport, which is what the
+     wordmark needs anyway: it is a 13-character full-bleed word, so what governs
+     its size is the gutter-to-gutter width available to it. */
+  footer .word {
+    font-size: min(64px, calc(14.4vw - 5px));
+  }
+
+  .cta h2 {
+    font-size: clamp(32px, 9vw, 48px);
+  }}
+
+@media (max-width: 360px) {
+  nav.top .brand {
+    font-size: 15px;
+  }}
+/* Touch targets. DESIGN_SYSTEM.md section 9 asks for >= ~40px on touch, and
+   nothing on the site met it: the nav wordmark measured 17px tall, Contact 16px,
+   the footer's seven links 30px, "More About" 27px.
+
+   Scoped to `pointer: coarse` on purpose. The requirement is a touch
+   requirement -- a mouse pointer is precise and needs no padding -- and keeping
+   it out of the desktop cascade means the bar, the footer and the About link
+   stay pixel-identical for a pointer user. `pointer`, not `any-pointer`, asks
+   about the PRIMARY input, so a touchscreen laptop driven by its trackpad is
+   correctly treated as fine-pointer. */
+@media (pointer: coarse) {
+  nav.top .brand,
+  .skip-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  /* Block links in a stack: give them the space rather than overlapping their
+     neighbours' hit areas with an overlay. */
+  footer .col a {
+    padding-block: 11px;
+  }
+
+  /* Padding on the TOP only. The underline is this link's whole treatment and it
+     hangs off the bottom of the padding box, so growing the box downward would
+     push the rule away from the word; growing it upward moves nothing. The
+     margin gives back exactly what the padding took. 27px + 18px = 45px. */
+  .about-more {
+    padding-top: 18px;
+    margin-top: calc(clamp(40px, 5vw, 72px) - 18px);
+  }
+}
+
+/* Available to a screen reader and to selection, but not laid out. Used where a
+   decorative canvas or transform-driven element carries the only copy. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Liquid chrome loader ------------------------------------------------------ */
+
+/* Same material as the contact band above — near-black surface, screen-blended
+   specular pools, the same contrast/saturate grade — poured into a small
+   morphing blob. Used for the route chunks and for the About hero, whose four
+   photographic layers are the heaviest thing on the site. The boot phase, which
+   runs before this stylesheet exists, has a standalone copy of all of it in
+   index.html; retune the two together.
+
+   The loop lengths are 3.82s / 6.18s / 10s / 16.18s: each is the one before it
+   times PHI, so no two layers ever come back into the same arrangement and the
+   surface never settles into a visible cycle. On a site built around the ratio
+   that is not decoration — it is the reason the motion reads as liquid rather
+   than as a spinning wheel. */
+.ghb-loader {
+  position: fixed;
+  inset: 0;
+  /* Over everything, including the nav (50) and the skip link (200) — while it
+     is up there is nothing behind it worth reaching. */
+  z-index: 300;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background: var(--bg);
+  opacity: 0;
+  /* The delay is the whole trick on the way in: a load that finishes inside it
+     never paints, so a warm cache shows content rather than a flash of loader.
+     A transition, not a keyframed fade, because only a transition can be
+     interrupted — one that resolves mid-fade reverses from wherever the opacity
+     had got to instead of snapping back to full first. */
+  transition: opacity .5s var(--ease) .14s;
+}
+
+.ghb-loader[data-shown] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Both the frame before it enters and the whole of its exit. The delay is
+   dropped so the reveal underneath starts immediately, and the pointer is let
+   through the moment it stops being something to look at — the node outlives
+   its own fade by a few hundred milliseconds and must not be catching clicks
+   while it is invisible. */
+.ghb-loader:not([data-shown]) {
+  transition-delay: 0s;
+  pointer-events: none;
+}
+
+/* Waiting on one part of a page rather than on the page. Same material and the
+   same fade, contained by its positioned parent instead of the viewport.
+
+   No opaque ground: the section around it is already drawn and worth looking
+   at, so this reports that something is still coming rather than hiding the
+   page until it does. And pointer-events stay off in both states — the
+   full-screen loader takes the pointer while it is up because there is nothing
+   behind it worth reaching, which is the opposite of true here: the year rail
+   and the copy are live underneath and must not be blocked by a spinner. */
+.ghb-loader--inline {
+  position: absolute;
+  /* Above the canvas (0) and its veil (1), below nothing — .xp-ui carries the
+     same 2 and comes later in the DOM, so the copy stays over the top. */
+  z-index: 2;
+  background: none;
+}
+
+.ghb-loader--inline,
+.ghb-loader--inline[data-shown] {
+  pointer-events: none;
+}
+
+/* Smaller than the boot screen's, which is sized against a whole viewport. */
+.ghb-loader--inline .ghb-blob {
+  width: clamp(64px, 5.5vw, 92px);
+}
+
+.ghb-loader--inline .ghb-loader-caption {
+  margin-top: 18px;
+}
+
+/* The bloom the metal sits in. The one place the site's accent appears in the
+   loader — the blob's own colours are the chrome palette, and a sea-blue halo
+   is what ties it back to the rest of the page. */
+.ghb-blob-holder {
+  position: relative;
+  display: block;
+}
+
+.ghb-blob-holder::before {
+  content: "";
+  position: absolute;
+  inset: -58%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(var(--blue-rgb), .22) 0%, rgba(var(--blue-rgb), .07) 48%, transparent 76%);
+  filter: blur(12px);
+  animation: ghb-blob-halo 3.82s ease-in-out infinite alternate;
+}
+
+/* The silhouette. Unfiltered on purpose: it is the clip, and the grade belongs
+   on the opaque surface inside it. */
+.ghb-blob {
+  position: relative;
+  display: block;
+  width: clamp(104px, 9.5vw, 148px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 63% 37% 44% 56% / 42% 58% 42% 58%;
+  /* Two rhythms, PHI apart: the bulges travelling around the outline, and a
+     squash and stretch across it. Neither ever lands on a circle. */
+  animation:
+    ghb-blob-morph 10s linear infinite,
+    ghb-blob-breathe 6.18s ease-in-out infinite;
+}
+
+.ghb-blob-metal {
+  position: absolute;
+  inset: 0;
+  /* The body of the metal. What makes a shape read as chrome rather than as a
+     coloured ball is this ramp: bright sky along the top, a hard dark horizon
+     through the middle, a second bounce of light off the ground below it.
+     Weighted dark, like the contact band, so the specular layers above still
+     have unlit surface to sit on. */
+  background: linear-gradient(176deg,
+    #dbe6ff 0%,
+    #7285a9 4%,
+    #222b3f 10%,
+    #070b13 21%,
+    #03040a 52%,
+    #06080f 67%,
+    #1e2536 79%,
+    #556384 89%,
+    #a8bade 96%,
+    #5c6a8a 100%);
+  filter: contrast(132%) saturate(118%);
+}
+
+.ghb-blob-flow,
+.ghb-blob-sheen,
+.ghb-blob-ribbon {
+  position: absolute;
+  /* Oversized so a layer turning through a full rotation never swings an edge
+     into the blob: at -40% the half-diagonal clears the box by ~2.5x. */
+  inset: -40%;
+  display: block;
+  mix-blend-mode: screen;
+  will-change: transform;
+}
+
+/* The haze the ridges are cut from. Turns slowly, so the colour under the crest
+   is different on every pass. */
+.ghb-blob-flow {
+  opacity: .44;
+  filter: blur(24px);
+  background: radial-gradient(36% 44% at 34% 30%, rgba(30, 110, 210, .72) 0%, transparent 62%),
+    radial-gradient(30% 38% at 72% 62%, rgba(40, 170, 150, .58) 0%, transparent 64%),
+    radial-gradient(28% 34% at 46% 86%, rgba(110, 190, 110, .5) 0%, transparent 62%);
+  animation: ghb-blob-turn 16.18s linear infinite;
+}
+
+/* The fold — two elongated lobes counter-turning against the haze. Two layers
+   rotating opposite ways is what makes the surface look like it is flowing
+   rather than being dragged around. */
+.ghb-blob-ribbon {
+  opacity: .42;
+  filter: blur(14px);
+  background: radial-gradient(46% 18% at 44% 40%, rgba(90, 170, 255, .66) 0%, rgba(40, 110, 220, .26) 48%, transparent 74%),
+    radial-gradient(38% 15% at 66% 66%, rgba(130, 220, 160, .5) 0%, transparent 72%);
+  animation: ghb-blob-turn 10s linear infinite reverse;
+}
+
+/* The specular crest. This one does NOT turn: on polished metal the highlight
+   belongs to the light, not to the surface, so it holds its angle and only
+   sweeps across while the material flows underneath. It is also the only layer
+   with a white core and a low blur — the hard edge is what the contrast grade
+   finds, and what makes the blob read as chrome instead of as a lava lamp. */
+.ghb-blob-sheen {
+  opacity: .92;
+  filter: blur(3.5px);
+  background: linear-gradient(102deg,
+    transparent 44%,
+    rgba(40, 110, 220, .32) 46.5%,
+    rgba(110, 190, 255, .55) 48.4%,
+    rgba(246, 250, 252, .95) 49.7%,
+    rgba(246, 250, 252, .95) 50.5%,
+    rgba(150, 225, 190, .55) 51.8%,
+    rgba(60, 170, 130, .28) 53.8%,
+    transparent 56.5%,
+    transparent 68%,
+    rgba(150, 225, 190, .38) 72%,
+    rgba(225, 250, 230, .46) 73.4%,
+    transparent 77%);
+  animation: ghb-blob-sheen 3.82s ease-in-out infinite alternate;
+}
+
+/* Who is loading. Without it the blob is a handsome shape with nothing to say,
+   and the first paint of a cold visit is exactly the moment the site should be
+   naming itself. The nav wordmark's treatment, one size down. */
+.ghb-loader-mark {
+  margin-top: clamp(26px, 3vw, 38px);
+  font-family: var(--sans);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  color: var(--fg-mute);
+}
+
+/* And what it is loading. The site's mono meta voice, so the loader reads from
+   the same script as every other label on the page. */
+.ghb-loader-caption {
+  margin-top: 11px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+}
+
+/* The outline, as four snapshots of one shape turned 90° at a time. A quarter
+   turn moves every corner on to the next one AND swaps its horizontal radius
+   with its vertical, so these are the same silhouette four ways up.
+   Interpolating between them walks the bulges around the edge without rotating
+   the element — which is the point: the light has to stay where the light is
+   while the surface moves under it. Linear, because a flowing surface does not
+   pause at the corners. */
+@keyframes ghb-blob-morph {
+  0% { border-radius: 63% 37% 44% 56% / 42% 58% 42% 58%; }
+  25% { border-radius: 58% 42% 58% 42% / 56% 63% 37% 44%; }
+  50% { border-radius: 44% 56% 63% 37% / 42% 58% 42% 58%; }
+  75% { border-radius: 58% 42% 58% 42% / 37% 44% 56% 63%; }
+  100% { border-radius: 63% 37% 44% 56% / 42% 58% 42% 58%; }
+}
+
+/* Volume, not travel. A liquid holding itself together pulls in on one axis as
+   it gives on the other. */
+@keyframes ghb-blob-breathe {
+  0%, 100% { scale: 1 1; }
+  33% { scale: 1.035 .965; }
+  66% { scale: .97 1.03; }
+}
+
+@keyframes ghb-blob-turn {
+  to { rotate: 360deg; }
+}
+
+@keyframes ghb-blob-sheen {
+  from { transform: translate3d(-22%, 7%, 0) rotate(-6deg); }
+  to { transform: translate3d(22%, -7%, 0) rotate(6deg); }
+}
+
+@keyframes ghb-blob-halo {
+  from { opacity: .5; transform: scale(.92); }
+  to { opacity: 1; transform: scale(1.06); }
+}
+
+/* The material, not the motion — the rule the contact band follows too. A
+   loader still has to say the page is alive, so unlike the band this one keeps
+   a breath: opacity only, on the halo, moving nothing. */
+@media (prefers-reduced-motion: reduce) {
+  .ghb-blob,
+  .ghb-blob-flow,
+  .ghb-blob-sheen,
+  .ghb-blob-ribbon {
+    animation: none;
+  }
+
+  .ghb-blob-holder::before {
+    animation: ghb-blob-breath 2.6s ease-in-out infinite alternate;
+  }
+
+  @keyframes ghb-blob-breath {
+    from { opacity: .45; }
+    to { opacity: 1; }
+  }
+}

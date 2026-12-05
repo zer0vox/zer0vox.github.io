@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64" fill="none">
+  <!-- YLACE: the initial as a vee antenna (the arms are the vee, the stem its
+       feed line), with the beam it throws rising from the feed point in the
+       app's signal blue. Drawn for this site; the app ships no logo. -->
+  <g stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round">
+    <path d="M24.5 23.2A10.5 10.5 0 0 1 39.5 23.2" />
+    <path d="M19.6 16.6A18.5 18.5 0 0 1 44.4 16.6" />
+  </g>
+  <g stroke="#fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 9L32 34L54 9" />
+    <path d="M32 34V57" />
+  </g>
+  <circle cx="32" cy="34" r="3.6" fill="#38bdf8" />
+</svg>

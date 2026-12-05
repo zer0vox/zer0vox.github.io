@@ -1,0 +1,35 @@
+# The greenhueblues.me contact form sender. Deploy from this folder:
+#   npx wrangler login
+#   npx wrangler secret put RESEND_API_KEY
+#   npx wrangler deploy
+# It is served at https://greenhueblues-contact.<your-subdomain>.workers.dev.
+# Nothing here changes DNS: the site stays on GitHub Pages and Namecheap.
+name = "greenhueblues-contact"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Not secret, so they live here. RESEND_API_KEY is a secret: set it with
+# `wrangler secret put`, and never write it into this file.
+[vars]
+CONTACT_TO_EMAIL = "greenhueblues@gmail.com"
+CONTACT_FROM_EMAIL = "hello@greenhueblues.me"
+# Send each visitor a short "message received" email, at most one per address
+# a day. Set to "false" and redeploy to stop it.
+ACK_ENABLED = "true"
+# Sites whose pages may post the form from a browser. The local ones are the
+# dev servers this repo uses.
+ALLOWED_ORIGINS = "https://greenhueblues.me,https://www.greenhueblues.me,http://localhost:5180,http://127.0.0.1:5180,http://localhost:4173,http://127.0.0.1:4173"
+
+# Rate limits (src/index.js): five messages per sender per ten minutes, and
+# one acknowledgement per email address per day.
+[[durable_objects.bindings]]
+name = "CONTACT_LIMITER"
+class_name = "ContactLimiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ContactLimiter"]
+
+[observability]
+enabled = true

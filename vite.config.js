@@ -2,6 +2,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { wgslVitePlugin } from '@vgpu/wgsl/loader-vite'
 
 const ORIGIN = 'https://greenhueblues.me'
 
@@ -30,10 +31,6 @@ const ROUTES = [
 function pageFor(html, route) {
   const url = `${ORIGIN}/${route.path}`
   return html
-    // The hero-pattern preload belongs to the home page only — `.hero
-    // .hero-pattern` exists on no other route. Left in, these documents would
-    // each pull 287 kB gzip of SVG that nothing ever paints.
-    .replace(/\s*<link rel="preload"[^>]*first(?:%20| )page[^>]*>/, '')
     .replace(/<title>[^<]*<\/title>/, `<title>${route.title}</title>`)
     .replace(
       /(<meta\s+name="description"\s+content=")[^"]*(")/,
@@ -60,61 +57,6 @@ function pageFor(html, route) {
       /(<meta name="twitter:description" content=")[^"]*(")/,
       `$1${route.description}$2`
     )
-}
-
-// The home hero's pattern is a 2.1 MB SVG (287 kB gzip) painted full-viewport,
-// which makes it the LCP element — and it is referenced only from inside the
-// stylesheet, so the browser cannot even learn the URL until the app CSS has
-// downloaded and parsed. A preload in the document head lets that fetch start
-// at HTML parse time and overlap the JS/CSS chain instead of queueing after it.
-//
-// The hashed filename is read back out of the bundle rather than pattern
-// matched, so a re-hash or a rename can never leave a stale preload pointing at
-// a file that no longer exists — it warns instead of silently doing nothing.
-function preloadHeroPattern() {
-  return {
-    name: 'preload-hero-pattern',
-    apply: 'build',
-    transformIndexHtml: {
-      order: 'post',
-      handler(html, ctx) {
-        const bundle = ctx.bundle ?? {}
-        const file = Object.keys(bundle).find((name) => {
-          const asset = bundle[name]
-          if (asset.type !== 'asset') return false
-          const origins =
-            asset.originalFileNames ??
-            (asset.originalFileName ? [asset.originalFileName] : [])
-          return origins.some((origin) => origin.endsWith('first page.svg'))
-        })
-
-        if (!file) {
-          console.warn('[preload-hero-pattern] hero SVG not found in bundle; no preload emitted')
-          return html
-        }
-
-        return {
-          html,
-          tags: [
-            {
-              tag: 'link',
-              attrs: {
-                rel: 'preload',
-                as: 'image',
-                type: 'image/svg+xml',
-                // The source file is literally named "first page.svg", so the
-                // built name carries a space. Encode it rather than relying on
-                // each browser's attribute-URL recovery.
-                href: `/${file.split('/').map(encodeURIComponent).join('/')}`,
-                fetchpriority: 'high'
-              },
-              injectTo: 'head-prepend'
-            }
-          ]
-        }
-      }
-    }
-  }
 }
 
 // GitHub Pages serves 404.html for any path it has no file for. Shipping a copy
@@ -177,7 +119,10 @@ function githubPagesRoutes() {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), preloadHeroPattern(), githubPagesRoutes()],
+  // wgslVitePlugin turns each `.wgsl` import into a prepared, reflected
+  // ShaderSource at build time (the home hero's black hole), so the browser
+  // never ships a WGSL parser.
+  plugins: [react(), wgslVitePlugin({ minify: true }), githubPagesRoutes()],
   build: {
     rollupOptions: {
       output: {

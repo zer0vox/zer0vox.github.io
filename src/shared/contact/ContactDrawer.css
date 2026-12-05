@@ -1,0 +1,415 @@
+/* The contact form's drawer. The same family as the menu drawer: anchored to
+   the right edge, the same gap, corner and ink, the same close button. A
+   little wider than the menu, so a message has room to be written. */
+
+.cd {
+  --cd-gap: 12px;
+  --cd-radius: 24px;
+  --cd-w: clamp(360px, 30vw, 480px);
+  /* Errors: a soft coral, readable on the drawer's ink without shouting. */
+  --cd-alert-rgb: 242, 139, 125;
+  position: fixed;
+  inset: 0;
+  /* Above the menu (120), below the route loader (300). */
+  z-index: 130;
+  /* Shown by the script while the drawer is on its way in, open, or on its
+     way out; hidden otherwise, so a closed drawer is never painted. */
+  visibility: hidden;
+  color: var(--fg);
+  font-family: var(--sans);
+}
+
+.cd-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.cd-panel {
+  position: absolute;
+  top: calc(var(--cd-gap) + env(safe-area-inset-top, 0px));
+  right: calc(var(--cd-gap) + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--cd-gap) + env(safe-area-inset-bottom, 0px));
+  width: min(var(--cd-w), calc(100% - var(--cd-gap) * 2));
+  border-radius: var(--cd-radius);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px rgba(var(--fg-rgb), 0.07);
+  overflow: hidden;
+}
+
+/* The form scrolls inside the drawer when the window is short, never the
+   page behind it. */
+.cd-body {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 30px 28px 26px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--fg-rgb), 0.18) transparent;
+}
+
+/* --- Close ---------------------------------------------------------------- */
+
+.cd-close {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(12, 12, 12, 0.5);
+  box-shadow: inset 0 0 0 1px rgba(var(--fg-rgb), 0.14);
+  color: var(--fg);
+  cursor: pointer;
+  transition: background 0.25s var(--ease);
+}
+
+@media (hover: hover) {
+  .cd-close:hover {
+    background: rgba(40, 40, 40, 0.7);
+  }
+}
+
+.cd-close:focus-visible {
+  outline: 2px solid rgba(var(--fg-rgb), 0.85);
+  outline-offset: 3px;
+}
+
+.cd-close-icon {
+  position: relative;
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.cd-close-icon::before,
+.cd-close-icon::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  margin-top: -0.75px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+
+.cd-close-icon::after {
+  transform: rotate(-45deg);
+}
+
+/* --- Heading -------------------------------------------------------------- */
+
+.cd-title {
+  margin: 0;
+  /* Clear of the close button. */
+  padding-right: 60px;
+  font-family: var(--display-font);
+  font-size: clamp(30px, 2.5vw, 38px);
+  font-weight: var(--display-weight);
+  line-height: 1.1;
+  letter-spacing: var(--display-tracking);
+  text-wrap: balance;
+}
+
+.cd-title:focus {
+  outline: none;
+}
+
+.cd-lede {
+  margin: 14px 0 30px;
+  max-width: 36ch;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--fg-mute);
+  text-wrap: pretty;
+}
+
+.cd-strong {
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+
+/* --- Fields --------------------------------------------------------------- */
+
+.cd-form {
+  display: grid;
+  gap: 22px;
+}
+
+.cd-field {
+  display: grid;
+  gap: 4px;
+}
+
+.cd-label {
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--fg-dim);
+}
+
+.cd-optional {
+  color: rgba(var(--fg-rgb), 0.38);
+}
+
+/* A single fine rule under each field, which turns ivory when the field is in
+   use. 16px type, so a phone does not zoom in on focus. */
+.cd-input {
+  width: 100%;
+  margin: 0;
+  padding: 8px 0 10px;
+  border: 0;
+  border-bottom: 1px solid rgba(var(--fg-rgb), 0.2);
+  border-radius: 0;
+  background: transparent;
+  color: var(--fg);
+  caret-color: var(--fg);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.45;
+  appearance: none;
+  transition:
+    border-color 0.25s var(--ease),
+    box-shadow 0.25s var(--ease);
+}
+
+.cd-input:hover {
+  border-bottom-color: rgba(var(--fg-rgb), 0.36);
+}
+
+.cd-input:focus {
+  outline: none;
+  border-bottom-color: var(--fg);
+  box-shadow: 0 1px 0 0 var(--fg);
+}
+
+.cd-textarea {
+  display: block;
+  min-height: 132px;
+  max-height: 50vh;
+  resize: vertical;
+}
+
+.cd-field.is-invalid .cd-input {
+  border-bottom-color: rgba(var(--cd-alert-rgb), 0.75);
+}
+
+.cd-field.is-invalid .cd-input:focus {
+  box-shadow: 0 1px 0 0 rgb(var(--cd-alert-rgb));
+}
+
+/* Autofill keeps the drawer's ink instead of the browser's yellow or blue. */
+.cd-input:-webkit-autofill,
+.cd-input:-webkit-autofill:hover {
+  -webkit-text-fill-color: var(--fg);
+  box-shadow: inset 0 0 0 1000px var(--surface);
+  transition: background-color 9999s ease-out;
+}
+
+.cd-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--fg);
+  box-shadow:
+    inset 0 0 0 1000px var(--surface),
+    0 1px 0 0 var(--fg);
+}
+
+.cd-error,
+.cd-count {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.cd-error {
+  color: rgb(var(--cd-alert-rgb));
+}
+
+.cd-count {
+  color: var(--fg-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The honeypot: off screen, not merely invisible, so it still gets filled in
+   by a bot that skips hidden fields. */
+.cd-trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* --- Sending -------------------------------------------------------------- */
+
+.cd-alert {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(var(--cd-alert-rgb), 0.08);
+  box-shadow: inset 0 0 0 1px rgba(var(--cd-alert-rgb), 0.26);
+  color: rgb(244, 182, 172);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.cd-alert a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.cd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+  margin-top: 6px;
+}
+
+.cd-sent .cd-actions {
+  margin-top: 0;
+}
+
+/* Ivory, the site's one filled button colour off the blue pages. */
+.cd-send {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fg);
+  color: var(--bg);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.25s var(--ease),
+    opacity 0.25s var(--ease);
+}
+
+.cd-send[aria-disabled="true"] {
+  opacity: 0.62;
+  cursor: progress;
+}
+
+.cd-arrow {
+  display: inline-block;
+  transition: transform 0.3s var(--ease);
+}
+
+@media (hover: hover) {
+  .cd-send:not([aria-disabled="true"]):hover {
+    background: #fff;
+  }
+
+  .cd-send:not([aria-disabled="true"]):hover .cd-arrow {
+    transform: translateX(3px);
+  }
+}
+
+.cd-send:focus-visible,
+.cd-quiet:focus-visible {
+  outline: 2px solid rgba(var(--fg-rgb), 0.85);
+  outline-offset: 3px;
+}
+
+.cd-quiet {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg-mute);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(var(--fg-rgb), 0.3);
+  cursor: pointer;
+  transition: color 0.25s var(--ease);
+}
+
+.cd-alt {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--fg-dim);
+}
+
+.cd-alt a {
+  color: var(--fg-mute);
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(var(--fg-rgb), 0.3);
+  transition: color 0.25s var(--ease);
+}
+
+@media (hover: hover) {
+  .cd-quiet:hover,
+  .cd-alt a:hover {
+    color: var(--fg);
+  }
+}
+
+.cd-note {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: rgba(var(--fg-rgb), 0.42);
+}
+
+/* --- Smaller screens ------------------------------------------------------ */
+
+@media (max-width: 810px) {
+  .cd {
+    --cd-gap: 8px;
+    --cd-radius: 22px;
+  }
+
+  /* On a phone everything but a 48px strip of the page, as the menu does. */
+  .cd-panel {
+    width: min(var(--cd-w), calc(100% - var(--cd-gap) - 48px));
+  }
+}
+
+@media (max-width: 480px) {
+  .cd-body {
+    padding: 24px 20px 22px;
+  }
+
+  .cd-close {
+    top: 14px;
+    right: 14px;
+  }
+
+  .cd-title {
+    padding-right: 52px;
+  }
+}
+
+@media (max-height: 560px) {
+  .cd-body {
+    padding-top: 22px;
+  }
+
+  .cd-lede {
+    margin-bottom: 20px;
+  }
+
+  .cd-close {
+    top: 14px;
+  }
+}

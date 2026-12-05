@@ -1,8 +1,8 @@
 # 3D models
 
 The four chapter models behind the Experience section on the About page live in
-`public/models/`. They are referenced by path from `src/data/experience.js` and
-loaded at runtime by `src/lib/models.js` — not imported, so Vite copies them
+`public/models/`. They are referenced by path from `src/features/about/domain/experience.js` and
+loaded at runtime by `src/features/about/models/models.js` — not imported, so Vite copies them
 verbatim and they are fetched only when the section arms.
 
 ## What is in there
@@ -20,7 +20,7 @@ abstract helix node, which is a first-class look rather than a gap.
 
 `radio.glb` is **CC BY 4.0** and may not be shown without crediting the work,
 its author and the licence. That credit is data, not decoration: it lives on
-the `credit` field of the CNAD entry in `src/data/experience.js` and renders
+the `credit` field of the CNAD entry in `src/features/about/domain/experience.js` and renders
 under the stage whenever that chapter is current. Do not remove it while the
 model is in use.
 
@@ -68,10 +68,10 @@ Two choices worth keeping:
    `rotation: [90, 0, 0]` to stand up. A flat thing left lying down is
    invisible from this near-level camera, which is exactly how the board
    presented before it was corrected.
-3. Point a `model` field at it in `src/data/experience.js` and tune `rotation`,
+3. Point a `model` field at it in `src/features/about/domain/experience.js` and tune `rotation`,
    `scale` and `sway` there. The components take no per-model knowledge.
 
-Nothing needs a size or a position: `prepare()` in `src/lib/models.js`
+Nothing needs a size or a position: `prepare()` in `src/features/about/models/models.js`
 recentres every model on its bounding box and normalizes its longest side to
 one world unit, and the scene decides what a world unit is worth at the current
 window size.

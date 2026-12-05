@@ -1,0 +1,125 @@
+/* BlackHoleHero -- the page's black hole, one fixed layer behind everything.
+   Two nested layers so no two timelines share a transform: .bh-stage takes
+   the page scene's camera (zoom residuals, drift), .bh-layer the intro and
+   the pointer parallax. */
+
+/* 12px past every edge (OVERSCAN in settings.js), so parallax, a zoom
+   residual or the footer drift never uncovers an edge. lvh, not svh: a
+   phone's address bar showing or hiding never resizes the canvas, and so
+   never re-bakes it. */
+.bh {
+  position: fixed;
+  left: -12px;
+  right: -12px;
+  top: -12px;
+  height: calc(100vh + 24px);
+  height: calc(100lvh + 24px);
+  z-index: 0;
+  background: #000;
+  overflow: hidden;
+  pointer-events: none;
+  /* Its own compositing layer: the canvas repaints every frame and should
+     not drag the page's copy along with it. */
+  isolation: isolate;
+}
+
+.bh-stage,
+.bh-layer {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+/* Hidden until the first finished frame (or the poster) is ready; GSAP
+   fades it in, so a half-built canvas never shows. The canvas has its own
+   opacity so it can crossfade over a poster that stood in for it. */
+.bh-layer,
+.bh-canvas {
+  opacity: 0;
+}
+
+.bh-canvas,
+.bh-poster {
+  position: absolute;
+  inset: 0;
+}
+
+.bh-canvas,
+.bh-poster,
+.bh-poster img,
+.bh-p img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Cover-fitted over the overscanned layer, the poster's hole lands within
+   two pixels of the live one. */
+.bh-poster img {
+  object-fit: cover;
+  object-position: 50% 44%;
+}
+
+@media (max-aspect-ratio: 9/10) {
+  .bh-poster img {
+    object-position: 50% 35%;
+  }
+}
+
+/* Station posters, poster mode only; the page's scene sets their opacity and
+   transform. 10% of slack per side, so scaling one down about its hole never
+   shows an edge. */
+.bh-p {
+  position: absolute;
+  inset: -10%;
+  opacity: 0;
+}
+
+.bh-p img {
+  object-fit: cover;
+}
+
+/* Poster mode's exposure: the page darkens the posters with this. */
+.bh-dim {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+}
+
+/* Keeps the copy at the bottom legible over the disk's trailing edge. Sized
+   to the hero's box (100svh below the viewport top), so the gradient sits
+   exactly where it did when it lived inside the hero; the page fades it out
+   as the hero leaves. The block below it continues the gradient's darkest
+   value where a phone's collapsing address bar shows more of the canvas. */
+.bh-scrim {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  height: 100vh;
+  height: 100svh;
+  background:
+    linear-gradient(to top, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.55) 16%, rgba(0, 0, 0, 0) 38%),
+    radial-gradient(70% 55% at 0% 100%, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0) 70%);
+}
+
+.bh-scrim::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 100lvh;
+  background: rgba(0, 0, 0, 0.92);
+}
+
+/* The footer's floor: solid black under the bottom band the drift uncovers,
+   so the wordmark always sits on pure black. Outside the stage, so it stays
+   put while the hole drifts up. */
+.bh-floor {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, #000 0%, #000 14%, rgba(0, 0, 0, 0) 46%);
+  opacity: 0;
+}
