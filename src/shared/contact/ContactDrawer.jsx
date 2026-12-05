@@ -6,6 +6,7 @@ import { CONTACT_EMAIL, CONTACT_ENDPOINT } from './contact.js'
 import { LIMITS, normalise, validate } from './validate.js'
 import { onOpenContact } from './openContact.js'
 import { lockPage } from '../ui/lockPage.js'
+import finaleLit from '../../assets/blackhole/poster-finale-lit-tall.webp'
 import './ContactDrawer.css'
 
 gsap.registerPlugin(CustomEase)
@@ -223,6 +224,8 @@ export default function ContactDrawer() {
     }
 
     setStatus('sending')
+    // The thank-you's picture, fetched while the message is on its way.
+    new Image().src = finaleLit
     setFailure(null)
     try {
       const res = await fetch(CONTACT_ENDPOINT, {
@@ -321,31 +324,38 @@ export default function ContactDrawer() {
           <span className="cd-close-icon" aria-hidden="true" />
         </button>
 
-        <div className="cd-body">
+        <div className={status === 'sent' && sentTo ? 'cd-body is-sent' : 'cd-body'}>
           {status === 'sent' && sentTo ? (
+            // Composed like the menu drawer: a picture above, the words
+            // settled at the foot. The picture is the finale's lit black hole.
             <div className="cd-sent">
-              <h2 className="cd-title" id={titleId} tabIndex={-1}>
-                Thank you, {sentTo.name}.
-              </h2>
-              <p className="cd-lede" role="status">
-                {sentTo.ack ? (
-                  <>
-                    Your message is on its way. A short confirmation is heading to{' '}
-                    <span className="cd-strong">{sentTo.email}</span>, and I&apos;ll reply there.
-                  </>
-                ) : (
-                  <>
-                    Your message is on its way. I&apos;ll reply to <span className="cd-strong">{sentTo.email}</span>.
-                  </>
-                )}
-              </p>
-              <div className="cd-actions">
-                <button type="button" className="cd-send" onClick={close}>
-                  Close
-                </button>
-                <button type="button" className="cd-quiet" onClick={sendAnother}>
-                  Send another message
-                </button>
+              <div className="cd-sent-media" aria-hidden="true">
+                <img src={finaleLit} alt="" decoding="async" draggable="false" />
+              </div>
+              <div className="cd-sent-copy">
+                <h2 className="cd-title" id={titleId} tabIndex={-1}>
+                  Thank you, {sentTo.name}.
+                </h2>
+                <p className="cd-lede" role="status">
+                  {sentTo.ack ? (
+                    <>
+                      Your message is on its way. A short confirmation is heading to{' '}
+                      <span className="cd-strong">{sentTo.email}</span>, and I&apos;ll reply there.
+                    </>
+                  ) : (
+                    <>
+                      Your message is on its way. I&apos;ll reply to <span className="cd-strong">{sentTo.email}</span>.
+                    </>
+                  )}
+                </p>
+                <div className="cd-actions">
+                  <button type="button" className="cd-send" onClick={close}>
+                    Close
+                  </button>
+                  <button type="button" className="cd-quiet" onClick={sendAnother}>
+                    Send another message
+                  </button>
+                </div>
               </div>
             </div>
           ) : (

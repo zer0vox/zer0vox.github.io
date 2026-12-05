@@ -274,8 +274,71 @@
   margin-top: 6px;
 }
 
+/* --- Sent ----------------------------------------------------------------- */
+
+/* The menu drawer's composition: a picture above, inset by the same 10px and
+   concentric with the drawer's corner, and the words settled at the foot. */
+.cd-body.is-sent {
+  padding: 10px;
+  overflow: hidden;
+}
+
+.cd-sent {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+}
+
+.cd-sent-media {
+  min-height: 0;
+  overflow: hidden;
+  border-radius: calc(var(--cd-radius) - 10px);
+  background: var(--bg);
+  isolation: isolate;
+}
+
+.cd-sent-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  user-select: none;
+  animation: cd-media-in 0.9s var(--ease) both;
+}
+
+@keyframes cd-media-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.cd-sent-copy {
+  padding: 26px 18px 16px 20px;
+}
+
+.cd-sent .cd-title {
+  padding-right: 0;
+}
+
+.cd-sent .cd-lede {
+  margin-bottom: 24px;
+}
+
 .cd-sent .cd-actions {
   margin-top: 0;
+}
+
+/* Over the picture, the close button is the menu's dark glass. */
+.cd-panel:has(.is-sent) .cd-close {
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cd-sent-media img {
+    animation: none;
+  }
 }
 
 /* Ivory, the site's one filled button colour off the blue pages. */
@@ -403,6 +466,30 @@
 @media (max-height: 560px) {
   .cd-body {
     padding-top: 22px;
+  }
+
+  /* A short window: the picture goes, as in the menu, and the words take the
+     drawer on their own. */
+  .cd-body.is-sent {
+    padding: 22px 28px 26px;
+    overflow-y: auto;
+  }
+
+  .cd-sent {
+    display: block;
+    height: auto;
+  }
+
+  .cd-sent-media {
+    display: none;
+  }
+
+  .cd-sent-copy {
+    padding: 0;
+  }
+
+  .cd-sent .cd-title {
+    padding-right: 60px;
   }
 
   .cd-lede {

@@ -13,10 +13,7 @@ export function acknowledgement(fields) {
   const name = firstName(fields.name)
   const subject = 'Thanks for your message'
   const title = name ? `Thanks, ${name}.` : 'Thanks for your message.'
-  const lines = [
-    'Your message arrived safely, and I’ll reply to this address soon.',
-    'If you think of anything to add, just reply to this email.',
-  ]
+  const lines = ['Your message arrived safely, and I’ll reply to this address soon.']
   const footer =
     'You received this because this email address was entered in the contact form on greenhueblues.me. If that wasn’t you, you can safely ignore it.'
 
@@ -28,7 +25,6 @@ export function acknowledgement(fields) {
     content: [
       heading(title),
       paragraph(lines[0]),
-      paragraph(lines[1]),
       paragraph(`greenhueblues<br>${link(SITE, 'greenhueblues.me')}`, { mute: true, last: true }),
     ].join('\n'),
     footer: footer.replace('greenhueblues.me', link(SITE, 'greenhueblues.me')),
