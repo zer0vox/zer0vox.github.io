@@ -28,13 +28,127 @@
   font-style: normal;
   font-display: swap;
 }
-/* The font request itself now lives in index.html as a <link>, alongside a
-   preconnect to both Google Fonts origins. A remote @import here is the worst
-   place for it: Vite leaves it verbatim at the top of the built CSS, so the
-   browser cannot even discover the font URL until it has downloaded and parsed
-   the whole app stylesheet, and only then opens two cold connections. As a
-   <link> in the document head the preload scanner sees it immediately and the
-   two stylesheets download in parallel. */
+/* Geist, Fragment Mono and the Devanagari digits, self-hosted for the same
+   reasons. They used to come from Google Fonts: two render-blocking
+   stylesheets on another origin, then the files from a third, which cost a
+   phone on a slow network most of a second before first paint. These are the
+   exact files Google served (public/fonts), latin and latin-ext only, and the
+   faces are declared the way Google declared them: Geist is one variable file
+   per subset, but listed as four separate weights, so a weight the site asks
+   for between them still resolves to the same face it always did. */
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/Geist-latin.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/Geist-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/Geist-latin.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/Geist-latin.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/Geist-latin-ext.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/Geist-latin-ext.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/Geist-latin-ext.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/Geist-latin-ext.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Fragment Mono";
+  src: url("/fonts/FragmentMono-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Fragment Mono";
+  src: url("/fonts/FragmentMono-latin-ext.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Fragment Mono";
+  src: url("/fonts/FragmentMono-Italic-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Fragment Mono";
+  src: url("/fonts/FragmentMono-Italic-latin-ext.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* Subset to the ten Devanagari digits, the only glyphs of it the site sets. */
+@font-face {
+  font-family: "Noto Sans Devanagari";
+  src: url("/fonts/NotoSansDevanagari-digits.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0966-096F;
+}
+@font-face {
+  font-family: "Noto Sans Devanagari";
+  src: url("/fonts/NotoSansDevanagari-digits.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0966-096F;
+}
 
 :root {
   /* Colour. The name is the palette: a near-black ground the hero's void
@@ -1236,30 +1350,36 @@ footer .baseline {
   /* Two rhythms, PHI apart: the bulges travelling around the outline, and a
      squash and stretch across it. Neither ever lands on a circle. */
   animation:
-    ghb-blob-morph 10s linear infinite,
+    ghb-blob-turn 10s linear infinite,
     ghb-blob-breathe 6.18s ease-in-out infinite;
 }
 
+/* The metal turns back against the outline at the same rate, so the light
+   holds still while the bulges travel round it. Oversized (21% a side) so its
+   corners never swing inside the outline at any angle; the gradient's stops
+   are scaled by the same 1/1.42 about the middle, so the ramp lands where it
+   did on the blob's own box. */
 .ghb-blob-metal {
   position: absolute;
-  inset: 0;
+  inset: -21%;
   /* The body of the metal. What makes a shape read as chrome rather than as a
      coloured ball is this ramp: bright sky along the top, a hard dark horizon
      through the middle, a second bounce of light off the ground below it.
      Weighted dark, like the contact band, so the specular layers above still
      have unlit surface to sit on. */
   background: linear-gradient(176deg,
-    #dbe6ff 0%,
-    #7285a9 4%,
-    #222b3f 10%,
-    #070b13 21%,
-    #03040a 52%,
-    #06080f 67%,
-    #1e2536 79%,
-    #556384 89%,
-    #a8bade 96%,
-    #5c6a8a 100%);
+    #dbe6ff 14.8%,
+    #7285a9 17.6%,
+    #222b3f 21.8%,
+    #070b13 29.6%,
+    #03040a 51.4%,
+    #06080f 62%,
+    #1e2536 70.4%,
+    #556384 77.5%,
+    #a8bade 82.4%,
+    #5c6a8a 85.2%);
   filter: contrast(132%) saturate(118%);
+  animation: ghb-blob-turn 10s linear infinite reverse;
 }
 
 .ghb-blob-flow,
@@ -1267,8 +1387,9 @@ footer .baseline {
 .ghb-blob-ribbon {
   position: absolute;
   /* Oversized so a layer turning through a full rotation never swings an edge
-     into the blob: at -40% the half-diagonal clears the box by ~2.5x. */
-  inset: -40%;
+     into the blob: 40% of the blob a side, which is 13.4% of the larger metal
+     box it sits in. The half-diagonal clears the blob by ~2.5x. */
+  inset: -13.4%;
   display: block;
   mix-blend-mode: screen;
   will-change: transform;
@@ -1344,20 +1465,13 @@ footer .baseline {
   color: var(--fg-dim);
 }
 
-/* The outline, as four snapshots of one shape turned 90° at a time. A quarter
-   turn moves every corner on to the next one AND swaps its horizontal radius
-   with its vertical, so these are the same silhouette four ways up.
-   Interpolating between them walks the bulges around the edge without rotating
-   the element — which is the point: the light has to stay where the light is
-   while the surface moves under it. Linear, because a flowing surface does not
-   pause at the corners. */
-@keyframes ghb-blob-morph {
-  0% { border-radius: 63% 37% 44% 56% / 42% 58% 42% 58%; }
-  25% { border-radius: 58% 42% 58% 42% / 56% 63% 37% 44%; }
-  50% { border-radius: 44% 56% 63% 37% / 42% 58% 42% 58%; }
-  75% { border-radius: 58% 42% 58% 42% / 37% 44% 56% 63%; }
-  100% { border-radius: 63% 37% 44% 56% / 42% 58% 42% 58%; }
-}
+/* The outline travels by turning: .ghb-blob rotates once every 10s and the
+   metal inside it turns back at the same rate, so the bulges walk around the
+   edge while the light stays where the light is. It used to morph the
+   border-radius through four quarter-turned snapshots of this shape, which
+   lands on the same silhouettes but repaints every frame; rotate runs on the
+   compositor. Linear, because a flowing surface does not pause at the
+   corners. */
 
 /* Volume, not travel. A liquid holding itself together pulls in on one axis as
    it gives on the other. */
@@ -1386,6 +1500,7 @@ footer .baseline {
    a breath: opacity only, on the halo, moving nothing. */
 @media (prefers-reduced-motion: reduce) {
   .ghb-blob,
+  .ghb-blob-metal,
   .ghb-blob-flow,
   .ghb-blob-sheen,
   .ghb-blob-ribbon {

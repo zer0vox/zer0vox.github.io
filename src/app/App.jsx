@@ -16,30 +16,40 @@ import ContactDrawer from '../shared/contact/ContactDrawer.jsx'
 // their own stylesheets, the About parallax hero and the whole Experience
 // timeline — and none of it belongs in the bytes a first-time visitor to the
 // home page has to download before anything appears.
-const Philosophy = lazy(() => import('../features/philosophy/Philosophy.jsx'))
-const About = lazy(() => import('../features/about/About.jsx'))
+const loadPhilosophy = () => import('../features/philosophy/Philosophy.jsx')
+const loadAbout = () => import('../features/about/About.jsx')
+const Philosophy = lazy(loadPhilosophy)
+const About = lazy(loadAbout)
 
 // ...but a split route that is only fetched on click trades first-load bytes
-// for a blank pause at the moment of navigation. Warming both chunks once the
-// browser is idle gets the byte saving without the pause: by the time anyone
-// reaches for the nav, the chunk is already in the module cache.
+// for a blank pause at the moment of navigation. So a route's chunk is warmed
+// the moment someone reaches for a link to it: a pointer over it, keyboard
+// focus on it, or a finger landing on it, which all come a beat before the
+// click. Warming both on idle instead made every home visit download two
+// pages it mostly never shows, on a phone's slow first load included.
+const ROUTE_CHUNKS = {
+  '/philosophy': loadPhilosophy,
+  '/about': loadAbout,
+}
+
 function usePrefetchRoutes() {
   useEffect(() => {
-    let idle = 0
-    const warm = () => {
-      import('../features/philosophy/Philosophy.jsx')
-      import('../features/about/About.jsx')
+    const warm = (event) => {
+      const link = event.target instanceof Element ? event.target.closest('a[href]') : null
+      if (!link) return
+      const url = new URL(link.href, window.location.href)
+      if (url.origin !== window.location.origin) return
+      ROUTE_CHUNKS[url.pathname.replace(/\/$/, '')]?.()
     }
-
-    if (typeof requestIdleCallback === 'function') {
-      idle = requestIdleCallback(warm, { timeout: 3000 })
-      return () => cancelIdleCallback(idle)
+    const opts = { passive: true, capture: true }
+    document.addEventListener('pointerover', warm, opts)
+    document.addEventListener('touchstart', warm, opts)
+    document.addEventListener('focusin', warm, opts)
+    return () => {
+      document.removeEventListener('pointerover', warm, opts)
+      document.removeEventListener('touchstart', warm, opts)
+      document.removeEventListener('focusin', warm, opts)
     }
-
-    // Safari before 17.4 has no requestIdleCallback; a timeout past the point
-    // where the landing page has settled is close enough.
-    idle = setTimeout(warm, 2000)
-    return () => clearTimeout(idle)
   }, [])
 }
 

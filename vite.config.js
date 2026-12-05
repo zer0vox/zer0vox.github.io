@@ -57,6 +57,67 @@ function pageFor(html, route) {
       /(<meta name="twitter:description" content=")[^"]*(")/,
       `$1${route.description}$2`
     )
+    // The home hero's poster preloads: these pages never show it.
+    .replace(/<link\s+rel="preload"\s+as="image"[^>]*>\s*/g, '')
+}
+
+// Puts the app's stylesheet in the HTML instead of linking it. As a <link> it
+// was render-blocking: on a phone the first paint waited a whole extra round
+// trip for ~9 kB of CSS (gzipped) that every page needs anyway. Inlined, the
+// HTML alone can paint. The file is still emitted, unused, so nothing that
+// might name it breaks. Route chunks (Philosophy, About) keep their own
+// stylesheets, loaded with their code.
+function inlineEntryCss() {
+  return {
+    name: 'inline-entry-css',
+    apply: 'build',
+    transformIndexHtml: {
+      // After Vite has injected the built asset tags.
+      order: 'post',
+      handler(html, ctx) {
+        if (!ctx.bundle) return html
+        return html.replace(
+          /<link rel="stylesheet"(?: crossorigin)? href="\/([^"]+\.css)">/g,
+          (tag, file) => {
+            const asset = ctx.bundle[file]
+            if (!asset || asset.type !== 'asset') return tag
+            const css = typeof asset.source === 'string' ? asset.source : new TextDecoder().decode(asset.source)
+            return `<style>${css}</style>`
+          }
+        )
+      }
+    }
+  }
+}
+
+// Moves the app's module script and its modulepreloads up to the top of the
+// <head>, ahead of the poster and font preloads. Vite appends them at the end,
+// so a phone requested 140 kB of pictures and fonts before the code that
+// renders the page. Nothing on the first screen paints without that code
+// (React renders the headline and mounts the poster), so it goes first; the
+// poster and fonts still start in the same breath and land while it runs.
+// Module scripts are deferred, so moving one up never blocks parsing.
+function scriptsFirst() {
+  return {
+    name: 'scripts-first',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        const tags = []
+        const rest = html.replace(
+          /\s*(<script type="module"[^>]*><\/script>|<link rel="modulepreload"[^>]*>)/g,
+          (_, tag) => {
+            tags.push(tag)
+            return ''
+          }
+        )
+        const at = rest.search(/<link\s+rel="preload"/)
+        if (!tags.length || at < 0) return html
+        return `${rest.slice(0, at)}${tags.join('\n    ')}\n    ${rest.slice(at)}`
+      }
+    }
+  }
 }
 
 // GitHub Pages serves 404.html for any path it has no file for. Shipping a copy
@@ -122,7 +183,7 @@ export default defineConfig({
   // wgslVitePlugin turns each `.wgsl` import into a prepared, reflected
   // ShaderSource at build time (the home hero's black hole), so the browser
   // never ships a WGSL parser.
-  plugins: [react(), wgslVitePlugin({ minify: true }), githubPagesRoutes()],
+  plugins: [react(), wgslVitePlugin({ minify: true }), inlineEntryCss(), scriptsFirst(), githubPagesRoutes()],
   build: {
     rollupOptions: {
       output: {

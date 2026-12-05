@@ -12,7 +12,8 @@
     "optimize:images": "node scripts/optimize-images.mjs",
     "optimize:models": "node scripts/optimize-models.mjs",
     "render:blackhole": "node scripts/render-blackhole.mjs",
-    "render:poster": "node scripts/render-blackhole-poster.mjs"
+    "render:poster": "node scripts/render-blackhole-poster.mjs",
+    "size:posters": "node scripts/size-posters.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "^9.7.0",

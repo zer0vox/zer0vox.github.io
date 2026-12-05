@@ -1,50 +1,80 @@
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
-import { supportsWebGpu } from './blackhole/renderer.js'
 import { OVERSCAN, heroHoleFraction, stationFraming } from './blackhole/settings.js'
-import posterWide from '../../assets/blackhole/poster-wide.webp'
-import posterTall from '../../assets/blackhole/poster-tall.webp'
+import { HERO_POSTER, STATION_POSTERS, TALL_QUERY } from './blackhole/posters.js'
 import './BlackHoleHero.css'
 
-// If the live render is not up by then, show the poster in its place and keep
-// going; the canvas crossfades over it when it is ready. Shader compilation is
-// the slow part, and a busy main thread (other components booting) delays
-// module evaluation too, so a slow start is no reason to give up on it.
-const PLACEHOLDER_AFTER_MS = 2500
-
-const TALL_QUERY = '(max-aspect-ratio: 9/10)'
 const DEFAULT_POINTER = 0.11
-
-// Station posters for browsers without WebGPU, rendered by
-// `npm run render:poster`. Globbed rather than imported so a station whose
-// files are not rendered yet is simply left out instead of breaking the
-// build. The URLs are only strings until poster mode mounts the pictures.
-const STATION_FILES = import.meta.glob('../assets/blackhole/poster-*-{wide,tall}.webp', {
-  eager: true,
-  import: 'default',
-})
-const STATIONS = [
-  ['ring', 'ring'],
-  ['orbit', 'orbit'],
-  ['finale-stars', 'stars'],
-  ['finale-corona', 'corona'],
-  ['finale-lit', 'lit'],
-]
-  .map(([name, key]) => {
-    const wide = STATION_FILES[`../assets/blackhole/poster-${name}-wide.webp`]
-    const tall = STATION_FILES[`../assets/blackhole/poster-${name}-tall.webp`]
-    return { name, key, wide: wide ?? tall, tall: tall ?? wide }
-  })
-  .filter((station) => station.wide)
 
 const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
+// Whether the live render is worth trying here. Reduced motion gets the still
+// pictures: a ray tracer running for a page that is asked to hold still is all
+// cost. So does a visitor saving data, and a weak device (under four cores or
+// 4 GB): the posters are the same image, without minutes of GPU work. Both
+// device numbers are coarse and Chromium-only, so a missing one counts as
+// capable.
+function wantsLive() {
+  if (typeof navigator === 'undefined' || !navigator.gpu) return false
+  if (prefersReducedMotion()) return false
+  if (navigator.connection?.saveData) return false
+  if ((navigator.hardwareConcurrency || 8) < 4) return false
+  if ((navigator.deviceMemory || 8) < 4) return false
+  return true
+}
+
+// navigator.gpu only says the API exists. Asking for an adapter says whether a
+// real GPU is behind it, before ~80 kB of vgpu and shaders are downloaded to
+// find out. A software (fallback) adapter would trace the hole on the CPU.
+async function hasHardwareAdapter() {
+  try {
+    const adapter = await navigator.gpu.requestAdapter()
+    if (!adapter) return false
+    return !(adapter.info?.isFallbackAdapter ?? adapter.isFallbackAdapter)
+  } catch {
+    return false
+  }
+}
+
+// Loaded and decoded, so a reveal starts on a picture and not on an empty box.
+// A failed load resolves too: the page goes on without its poster.
+function whenDecoded(img) {
+  if (!img) return Promise.resolve()
+  const loaded = img.complete
+    ? Promise.resolve()
+    : new Promise((resolve) => {
+        img.addEventListener('load', resolve, { once: true })
+        img.addEventListener('error', resolve, { once: true })
+      })
+  return loaded.then(() => img.decode?.()).catch(() => {})
+}
+
+// After the poster's first frames have been drawn and the browser has a quiet
+// moment: the live render's download and shader compile then never compete
+// with the picture that is the page's largest paint.
+function whenSettled() {
+  return new Promise((resolve) => {
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (typeof requestIdleCallback === 'function') requestIdleCallback(resolve, { timeout: 1200 })
+        else setTimeout(resolve, 200)
+      }),
+    )
+  })
+}
+
 /**
  * The page's black hole: one fixed layer behind everything, a ray-traced
- * black hole rendered with WebGPU (vgpu), lit by a GSAP intro and turned a
- * little by the pointer. It owns no scroll timeline: the page drives it
- * through the handle passed to `onReady` (see makeHandle below). Browsers
- * without WebGPU get posters rendered from the same shaders.
+ * black hole rendered with WebGPU (vgpu), turned a little by the pointer. It
+ * owns no scroll timeline: the page drives it through the handle passed to
+ * `onReady` (see makeHandle below).
+ *
+ * The hero poster, rendered from the same shaders, is always what paints
+ * first: it is preloaded from index.html at the size the screen needs, and
+ * revealed as soon as it has loaded. Only then, where a live render is wanted
+ * (wantsLive, hasHardwareAdapter), is the renderer fetched and started; it
+ * crossfades over the poster once its first frame is ready. Everywhere else
+ * the posters are the black hole, including one per camera station.
  *
  * Decorative: aria-hidden, no pointer events, nothing to focus.
  */
@@ -60,13 +90,18 @@ export default function BlackHoleHero({ onReady }) {
   // handle.posters sees them arrive.
   const postersRef = useRef({})
   const onReadyRef = useRef(onReady)
-  // 'gpu': live render (possibly still starting). 'poster': WebGPU missing
-  // or failed, posters only.
-  const [mode, setMode] = useState(() => (supportsWebGpu() ? 'gpu' : 'poster'))
-  // Poster shown under a live render that is still starting.
-  const [placeholder, setPlaceholder] = useState(false)
-  // Station posters wait for the page's own load, and only exist in poster
-  // mode: a live render never downloads them.
+  // Settles when the hero poster starts to show; the live render waits on it.
+  const posterShownRef = useRef(null)
+  // 'gpu': a live render is wanted (and may still be starting). 'poster':
+  // posters only, chosen up front or after the live render failed.
+  const [mode, setMode] = useState(() => (wantsLive() ? 'gpu' : 'poster'))
+  // The live canvas is up and opaque, so the hero poster under it can go.
+  const [liveShown, setLiveShown] = useState(false)
+  // Station posters only exist in poster mode (a live render never downloads
+  // them), and only once the visitor starts to move down the page: until then
+  // nothing but the hero is on screen, and five pictures nobody has scrolled
+  // to yet would only slow a phone's first load. The first station is a good
+  // screen of scrolling away, time enough for its picture to arrive.
   const [stationsOn, setStationsOn] = useState(false)
 
   useEffect(() => {
@@ -74,18 +109,52 @@ export default function BlackHoleHero({ onReady }) {
   })
 
   useEffect(() => {
-    if (mode !== 'poster' || !STATIONS.length) return undefined
+    if (mode !== 'poster' || !STATION_POSTERS.length) return undefined
+    const events = ['scroll', 'wheel', 'touchmove', 'keydown']
     let frame = 0
-    const show = () => {
+    const off = () => events.forEach((type) => window.removeEventListener(type, show))
+    function show() {
+      off()
       frame = requestAnimationFrame(() => setStationsOn(true))
     }
-    if (document.readyState === 'complete') show()
-    else window.addEventListener('load', show, { once: true })
+    // Already down the page: a deep link, or a refresh mid-scroll.
+    if (window.scrollY > 0) show()
+    else events.forEach((type) => window.addEventListener(type, show, { passive: true }))
     return () => {
+      off()
       cancelAnimationFrame(frame)
-      window.removeEventListener('load', show)
     }
   }, [mode])
+
+  // The hero poster's reveal, once per mount and in either mode: it rises out
+  // of the dark and settles about the hole. Past half the hero there is no
+  // hero to light (a deep link or a refresh), so it just fades in.
+  useEffect(() => {
+    const layer = layerRef.current
+    const scrim = scrimRef.current
+    if (!layer || !scrim) return undefined
+    const reduce = prefersReducedMotion()
+    const portrait = window.matchMedia(TALL_QUERY).matches
+    // The scrim is exactly the hero's box (100svh from the viewport top).
+    const svh = scrim.offsetHeight || window.innerHeight
+    // The reveal scales about the hole, not the middle of the larger layer.
+    gsap.set(layer, { transformOrigin: `50% ${OVERSCAN + heroHoleFraction(portrait) * svh}px` })
+
+    let cancelled = false
+    let tween = null
+    posterShownRef.current = whenDecoded(postersRef.current.hero?.querySelector('img')).then(() => {
+      if (cancelled) return
+      if (reduce || window.scrollY > 0.5 * svh) {
+        tween = gsap.to(layer, { opacity: 1, duration: reduce ? 0 : 0.6, ease: 'power2.inOut' })
+        return
+      }
+      tween = gsap.fromTo(layer, { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 2.6, ease: 'expo.out' })
+    })
+    return () => {
+      cancelled = true
+      tween?.kill()
+    }
+  }, [])
 
   useEffect(() => {
     const stage = stageRef.current
@@ -93,21 +162,11 @@ export default function BlackHoleHero({ onReady }) {
     const scrim = scrimRef.current
     if (!stage || !layer || !scrim) return undefined
 
-    const reduce = prefersReducedMotion()
-    const portrait = window.matchMedia(TALL_QUERY).matches
-    // The scrim is exactly the hero's box (100svh from the viewport top).
+    const parallax = cssParallax(layer, prefersReducedMotion())
     const svh = () => scrim.offsetHeight || window.innerHeight
-    // Past half the hero there is no hero to light: the page has scrolled (a
-    // deep link or a refresh), so the render just fades in where it is.
-    const deep = () => window.scrollY > 0.5 * svh()
-    // The intro scales about the hole, not the middle of the larger canvas.
-    gsap.set(layer, { transformOrigin: `50% ${OVERSCAN + heroHoleFraction(portrait) * svh()}px` })
-
-    const ctx = gsap.context(() => {}, rootRef.current)
-    const parallax = cssParallax(layer, reduce)
     let blackHole = null
     let cancelled = false
-    let placeholderTimer = 0
+    let fade = null
 
     const announce = (renderer) => {
       if (cancelled || !onReadyRef.current) return
@@ -135,97 +194,51 @@ export default function BlackHoleHero({ onReady }) {
       }
     }
 
-    const revealPoster = () =>
-      ctx.add(() => {
-        if (reduce || deep()) {
-          gsap.to(layer, { opacity: 1, duration: reduce ? 0 : 0.6, ease: 'power2.inOut' })
-          return
-        }
-        gsap.fromTo(
-          layer,
-          { opacity: 0, scale: 1.08 },
-          { opacity: 1, scale: 1, duration: 2.6, ease: 'expo.out', delay: 0.1 },
-        )
-      })
-
     if (mode === 'poster') {
-      // Already visible if it was the placeholder for a render that failed.
-      if (+getComputedStyle(layer).opacity < 0.01) revealPoster()
       // After the commit's effects have all run: a child's effects run
       // before its parent's, and the page sets up its scene in its own.
       queueMicrotask(() => announce(null))
       return () => {
         cancelled = true
         parallax.dispose()
-        ctx.revert()
       }
     }
 
     const canvas = canvasRef.current
     performance.mark?.('bh:mount')
-    // Start fetching the WebGPU runtime and shaders now, alongside the
-    // renderer module, instead of after it.
-    import('vgpu').catch(() => {})
-    import('./blackhole/shaders.js').catch(() => {})
-
-    let placeholderShown = false
-    placeholderTimer = window.setTimeout(() => {
-      if (cancelled) return
-      placeholderShown = true
-      setPlaceholder(true)
-      revealPoster()
-    }, PLACEHOLDER_AFTER_MS)
-
-    import('./blackhole/renderer.js')
-      .then(({ createBlackHole }) => {
+    ;(posterShownRef.current ?? Promise.resolve())
+      .then(whenSettled)
+      .then(() => !cancelled && hasHardwareAdapter())
+      .then((hardware) => {
         if (cancelled) return undefined
-        blackHole = createBlackHole({
-          canvas,
-          still: reduce,
-          onLost: () => !cancelled && setMode('poster'),
-          // The hero station until the page says otherwise.
-          framing: (w, h) =>
-            stationFraming('hero', w, h, { svh: svh(), portrait: window.matchMedia(TALL_QUERY).matches }),
-        })
-        const params = blackHole.params
-        // Start dark, unlit and spinning fast; the intro settles all three.
-        if (!reduce) Object.assign(params, { exposure: 0, ignite: 0, spin: 5, yaw: 0.55 })
-
-        return blackHole.ready.then(() => {
-          window.clearTimeout(placeholderTimer)
-          if (cancelled) return
-          const skip = placeholderShown || reduce || deep()
-          if (skip) {
-            Object.assign(params, { exposure: 1, ignite: 1, spin: 1, yaw: 0 })
-            // The startup frame was drawn dark; show the settled one.
-            blackHole.redraw()
-          }
-          // Before any reveal, so the page can gate a deep link's first
-          // frames before the canvas fades in.
-          announce(blackHole)
-          ctx.add(() => {
-            if (skip) {
-              // Something is already on screen, or there is no hero to
-              // light: crossfade, no ignition.
-              gsap.set(layer, { opacity: 1 })
-              gsap.to(canvas, {
-                opacity: 1,
-                duration: placeholderShown ? 1.6 : 0.6,
-                ease: 'power2.inOut',
-                onComplete: () => !cancelled && setPlaceholder(false),
-              })
-              return
-            }
-            gsap.set([layer, canvas], { opacity: 1 })
-            gsap
-              .timeline()
-              // Stars first, then the disk lights from its inner edge out
-              // while its spin and the camera settle.
-              .to(params, { exposure: 1, duration: 2.6, ease: 'power2.out' }, 0)
-              .to(params, { ignite: 1, duration: 4.2, ease: 'power1.inOut' }, 0.35)
-              .to(params, { spin: 1, duration: 5, ease: 'power3.out' }, 0)
-              .to(params, { yaw: 0, duration: 5.4, ease: 'expo.out' }, 0)
-              .fromTo(layer, { scale: 1.1 }, { scale: 1, duration: 5.4, ease: 'expo.out' }, 0)
+        if (!hardware) {
+          setMode('poster')
+          return undefined
+        }
+        // Fetch the WebGPU runtime and shaders alongside the renderer
+        // module, not after it.
+        import('vgpu').catch(() => {})
+        import('./blackhole/shaders.js').catch(() => {})
+        return import('./blackhole/renderer.js').then(({ createBlackHole }) => {
+          if (cancelled) return undefined
+          blackHole = createBlackHole({
+            canvas,
+            onLost: () => !cancelled && setMode('poster'),
+            // The hero station until the page says otherwise.
+            framing: (w, h) =>
+              stationFraming('hero', w, h, { svh: svh(), portrait: window.matchMedia(TALL_QUERY).matches }),
+          })
+          return blackHole.ready.then(() => {
+            if (cancelled) return
+            // Before the crossfade, so the page can gate a deep link's first
+            // frames before the canvas shows.
+            announce(blackHole)
+            fade = gsap.to(canvas, {
+              opacity: 1,
+              duration: 1.6,
+              ease: 'power2.inOut',
+              onComplete: () => !cancelled && setLiveShown(true),
+            })
           })
         })
       })
@@ -235,14 +248,13 @@ export default function BlackHoleHero({ onReady }) {
 
     return () => {
       cancelled = true
-      window.clearTimeout(placeholderTimer)
+      fade?.kill()
       parallax.dispose()
-      ctx.revert()
       blackHole?.dispose()
     }
   }, [mode])
 
-  const showPoster = mode === 'poster' || placeholder
+  const showPoster = mode === 'poster' || !liveShown
   const keepPoster = (key, el) => {
     if (el) postersRef.current[key] = el
     else delete postersRef.current[key]
@@ -254,20 +266,28 @@ export default function BlackHoleHero({ onReady }) {
         <div className="bh-layer" ref={layerRef}>
           {showPoster && (
             <picture className="bh-poster" ref={(el) => keepPoster('hero', el)}>
-              <source media={TALL_QUERY} srcSet={posterTall} />
-              <img src={posterWide} alt="" decoding="async" />
+              <source media={TALL_QUERY} srcSet={HERO_POSTER.tall.srcSet} sizes={HERO_POSTER.tall.sizes} />
+              {/* The page's largest paint: fetched first, at high priority
+                  (index.html preloads the same srcset). */}
+              <img
+                src={HERO_POSTER.wide.src}
+                srcSet={HERO_POSTER.wide.srcSet}
+                sizes={HERO_POSTER.wide.sizes}
+                alt=""
+                fetchPriority="high"
+              />
             </picture>
           )}
           {mode === 'poster' &&
             stationsOn &&
-            STATIONS.map(({ key, wide, tall }) => (
+            STATION_POSTERS.map(({ key, wide, tall }) => (
               <picture
                 key={key}
                 className={`bh-p bh-p--${key}`}
                 ref={(el) => keepPoster(key, el)}
               >
-                <source media={TALL_QUERY} srcSet={tall} />
-                <img src={wide} alt="" decoding="async" />
+                <source media={TALL_QUERY} srcSet={tall.srcSet} sizes={tall.sizes} />
+                <img src={wide.src} srcSet={wide.srcSet} sizes={wide.sizes} alt="" decoding="async" />
               </picture>
             ))}
           {mode === 'gpu' && <canvas className="bh-canvas" ref={canvasRef} />}

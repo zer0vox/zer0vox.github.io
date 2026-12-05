@@ -86,3 +86,9 @@ try {
 } finally {
   rmSync(work, { recursive: true, force: true })
 }
+
+// The smaller srcset copies, remade from the masters just written. Only for
+// the real asset folder: a trial render under --out has no page to serve it.
+if (args.out === resolve(root, 'src/assets/blackhole')) {
+  execFileSync(process.execPath, [resolve(root, 'scripts/size-posters.mjs')], { stdio: 'inherit' })
+}

@@ -1,23 +1,59 @@
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { SiteNav, SiteFooter } from '../shell/SiteChrome'
+import BlackHoleHero from './BlackHoleHero.jsx'
 import HomeFinale from './HomeFinale.jsx'
 import { sectionVars } from './scene/scene.js'
 import { useHomeScene } from './scene/useHomeScene.js'
 import './Home.css'
 
-// The black hole is decorative and loads its WebGPU renderer (vgpu) on
-// demand, so the hero copy paints before any of it arrives. A failed chunk
-// load (flaky network, a deploy that replaced the chunk) renders nothing
-// instead of throwing: with no error boundary above it, a rejected lazy import
-// would unmount the whole page. The same goes for the carousel, a WebGL2
-// pipeline below the fold.
-const BlackHoleHero = lazy(() =>
-  import('./BlackHoleHero.jsx').catch(() => ({ default: () => null }))
-)
+// The black hole ships with the page: its poster is the largest thing on the
+// first screen, and a lazy chunk would put another round trip in front of it.
+// The component itself is small; the WebGPU renderer (vgpu, the shaders) is
+// still fetched on demand, after the poster is up.
+//
+// The carousel, a WebGL2 pipeline below the fold, is split off and mounted
+// late (useLateMount). A failed chunk load (flaky network, a deploy that
+// replaced the chunk) renders nothing instead of throwing: with no error
+// boundary above it, a rejected lazy import would unmount the whole page.
 const WarpCarousel = lazy(() =>
   import('./WarpCarousel.jsx').catch(() => ({ default: () => null }))
 )
+
+// True once the page has loaded and the browser is idle, or as soon as the
+// element comes within a screen of the viewport, whichever is first. Keeps a
+// below-the-fold section's code and pictures off the first load without ever
+// leaving its place empty when someone scrolls to it.
+function useLateMount(ref) {
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (on || !el) return undefined
+    let cancelIdle = () => {}
+    const mount = () => setOn(true)
+    const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && mount(), {
+      rootMargin: '0px 0px 100% 0px',
+    })
+    io.observe(el)
+    const afterLoad = () => {
+      if (typeof requestIdleCallback === 'function') {
+        const id = requestIdleCallback(mount, { timeout: 2000 })
+        cancelIdle = () => cancelIdleCallback(id)
+      } else {
+        const id = setTimeout(mount, 300)
+        cancelIdle = () => clearTimeout(id)
+      }
+    }
+    if (document.readyState === 'complete') afterLoad()
+    else window.addEventListener('load', afterLoad, { once: true })
+    return () => {
+      io.disconnect()
+      window.removeEventListener('load', afterLoad)
+      cancelIdle()
+    }
+  }, [ref, on])
+  return on
+}
 
 const REDUCED_QUERY = '(prefers-reduced-motion: reduce)'
 
@@ -45,6 +81,8 @@ function useReducedMotion() {
 export default function Home() {
   const reduce = useReducedMotion()
   const { rootRef, onReady, onCarousel } = useHomeScene({ reduce })
+  const spreadRef = useRef(null)
+  const carouselOn = useLateMount(spreadRef)
 
   useEffect(() => {
     requestAnimationFrame(() => {
@@ -55,9 +93,7 @@ export default function Home() {
   return (
     <div className="home" ref={rootRef} style={sectionVars()}>
       <SiteNav />
-      <Suspense fallback={null}>
-        <BlackHoleHero onReady={onReady} />
-      </Suspense>
+      <BlackHoleHero onReady={onReady} />
 
       <main id="main">
         <header className="hero" id="top">
@@ -78,11 +114,13 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="products-spread">
+          <div className="products-spread" ref={spreadRef}>
             <div className="products-spread-frame">
-              <Suspense fallback={null}>
-                <WarpCarousel ref={onCarousel} />
-              </Suspense>
+              {carouselOn && (
+                <Suspense fallback={null}>
+                  <WarpCarousel ref={onCarousel} />
+                </Suspense>
+              )}
             </div>
           </div>
         </section>
