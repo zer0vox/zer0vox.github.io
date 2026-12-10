@@ -56,64 +56,96 @@
   pointer-events: none;
 }
 
-/* Base photo (background-image set inline from the imported asset). */
-.hero-photo {
+/* The photograph and everything cut from it. One element carries the parallax,
+   so the layers inside can never drift apart; 168% leaves room for the drift. */
+.hero-frame {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   height: 168%;
-  background-color: var(--bg);
-  filter: brightness(1) contrast(1.05) saturate(1.06);
   will-change: transform;
 }
 
-.hero-scrim {
+.hero-layer {
   position: absolute;
   inset: 0;
+}
+
+/* Every layer that is a piece of the 4:3 frame (images set inline). */
+.hero-photo,
+.hero-glow,
+.hero-sky,
+.hero-stars {
+  background-position: var(--hero-bg-pos);
+  background-size: var(--hero-bg-size);
+  background-repeat: no-repeat;
+}
+
+.hero-photo {
+  background-color: var(--bg);
+  filter: brightness(1) contrast(1.05) saturate(1.06);
+}
+
+/* Stage-height, not frame-height: it only has to hold the nav and the
+   standfirst off the bright evening sky. */
+.hero-scrim {
+  bottom: auto;
+  height: calc(100% / 1.68);
   background: linear-gradient(180deg, rgba(11, 21, 36, .6) 0%, rgba(11, 21, 36, .5) 30%, rgba(11, 21, 36, .34) 46%, rgba(11, 21, 36, .1) 70%, rgba(11, 21, 36, 0) 100%);
 }
 
-.hero-night-svg {
+.hero-nighttint {
+  background-image: linear-gradient(180deg, rgba(6, 10, 20, .62) 0%, rgba(6, 10, 20, .86) 45%, rgba(4, 7, 14, .95) 100%);
+  opacity: 0;
+  will-change: opacity;
+}
+
+/* The lit summits, screen-blended: black in the file adds nothing. */
+.hero-glow {
+  opacity: .35;
+  mix-blend-mode: screen;
+  will-change: opacity;
+}
+
+/* Night, clipped to the sky above the ridgeline (mask image set inline). */
+.hero-night {
+  -webkit-mask-position: var(--hero-bg-pos);
+  mask-position: var(--hero-bg-pos);
+  -webkit-mask-size: var(--hero-bg-size);
+  mask-size: var(--hero-bg-size);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* The earth's shadow: a soft edge that rises while the sky inside it holds
+   still (the two transforms cancel). The resting values are the day state,
+   which is also what reduced motion keeps. */
+.hero-sweep {
+  --edge: 26vh;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, rgba(0, 0, 0, .1) calc(var(--edge) * .25), rgba(0, 0, 0, .5) calc(var(--edge) * .5), rgba(0, 0, 0, .9) calc(var(--edge) * .75), #000 var(--edge));
+  mask-image: linear-gradient(180deg, transparent 0, rgba(0, 0, 0, .1) calc(var(--edge) * .25), rgba(0, 0, 0, .5) calc(var(--edge) * .5), rgba(0, 0, 0, .9) calc(var(--edge) * .75), #000 var(--edge));
+  transform: translateY(60%);
+  will-change: transform;
+}
+
+.hero-sky {
+  background-color: #05070e;
+  transform: translateY(-60%);
+  will-change: transform;
+}
+
+.hero-stars {
+  opacity: 0;
+  will-change: opacity;
+}
+
+.hero-overlay {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
-}
-
-/* Ridge silhouette, layered over the photo for a sharper foreground edge. */
-.hero-fg {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 168%;
-  filter: brightness(.9) contrast(1.06) saturate(1.02);
-  will-change: transform;
-}
-
-.hero-nighttint {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 168%;
-  background-image: linear-gradient(180deg, rgba(6, 10, 20, .62) 0%, rgba(6, 10, 20, .86) 45%, rgba(4, 7, 14, .95) 100%);
-  opacity: 0;
-  will-change: opacity, transform;
-}
-
-/* Sunlit-peak highlight, screen-blended over everything below it. */
-.hero-glow {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 168%;
-  opacity: .35;
-  mix-blend-mode: screen;
-  will-change: transform, opacity;
 }
 
 .hero-cue {
@@ -428,24 +460,20 @@
   align-items: center;
   flex: none;
   height: 28px;
-  color: var(--fg-mute);
+  /* The marks are drawn in currentColor. */
+  color: var(--fg);
   white-space: nowrap;
   position: relative;
   isolation: isolate;
-  transition: color .45s var(--ease);
 }
 
+/* Every mark's viewBox is a square fitted to the mark itself (stackMarks.js),
+   so one box size sizes and centres them all alike. */
 .stack-logo {
+  width: 26px;
   height: 26px;
-  width: auto;
   opacity: .68;
   transition: opacity .35s var(--ease);
-}
-
-/* These two are only served in full colour, so they get flattened to white to
-   sit with the rest of the row. */
-.stack-logo.is-flat {
-  filter: grayscale(1) brightness(0) invert(1);
 }
 
 .stack-item:hover .stack-logo { opacity: .95; }
@@ -470,25 +498,7 @@
   }
 }
 
-/* Same cycle, but re-stating the flatten filter — an animated `filter` replaces
-   the declared one outright, so the full-colour marks would revert without it. */
-@keyframes ghb-iridesce-flat {
-  0%, 100% {
-    filter:
-      grayscale(1) brightness(0) invert(1)
-      drop-shadow(0 0 5px rgba(var(--green-rgb), .45))
-      drop-shadow(0 0 14px rgba(var(--blue-rgb), .3));
-  }
-  50% {
-    filter:
-      grayscale(1) brightness(0) invert(1)
-      drop-shadow(0 0 6px rgba(var(--blue-rgb), .48))
-      drop-shadow(0 0 16px rgba(var(--green-rgb), .28));
-  }
-}
-
 .stack-item:hover .stack-logo { animation: ghb-iridesce 3.6s var(--ease) infinite; }
-.stack-item:hover .stack-logo.is-flat { animation-name: ghb-iridesce-flat; }
 
 /* The name. Absolutely positioned so revealing it never reflows the track —
    an in-flow label would shove every logo after it sideways mid-scroll. */
@@ -531,27 +541,9 @@
 
 @media (max-width: 700px) {
   /* display, not opacity — a tap on a touch device still fires :hover, and the
-     label it would reveal is the one that collides. The fallback name is kept:
-     there it is the item itself, not a caption under a mark. */
-  .stack-item:not(.is-fallback) .stack-name { display: none; }
+     label it would reveal is the one that collides. */
+  .stack-name { display: none; }
 }
-
-/* Icon missing: the name stops being a label and becomes the item itself. */
-.is-fallback .stack-name {
-  position: static;
-  transform: none;
-  /* .8 of --fg-mute keeps 19px light serif above 4.5:1 on the ground. */
-  opacity: .8;
-  color: inherit;
-  font-family: var(--display-font);
-  font-optical-sizing: auto;
-  font-size: 19px;
-  font-weight: var(--display-weight);
-  letter-spacing: var(--display-tracking-sm);
-  text-transform: none;
-}
-
-.stack-item.is-fallback:hover .stack-name { opacity: 1; transform: none; }
 
 /* Hover — the two accents with the teal between them, so
    overlapping them reads as one green-to-blue field rather than two tints. The
@@ -574,7 +566,6 @@
   pointer-events: none;
 }
 
-.stack-item:hover { color: var(--fg); }
 .stack-item:hover::before { opacity: .3; transform: scale(1); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -583,8 +574,7 @@
 
   /* Keep the shine, drop the shimmer — holding the first stop leaves a static
      green-blue glow instead of a cycling one. */
-  .stack-item:hover .stack-logo,
-  .stack-item:hover .stack-logo.is-flat { animation-iteration-count: 1; animation-play-state: paused; }
+  .stack-item:hover .stack-logo { animation-iteration-count: 1; animation-play-state: paused; }
 
   .stack-name { transition: opacity .2s linear; transform: translateX(-50%); }
   .stack-item:hover .stack-name { transform: translateX(-50%); }

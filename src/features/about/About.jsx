@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { SiteNav, SiteFooter } from '../shell/SiteChrome'
 import AboutHero from './AboutHero'
 import ExperienceTimeline from './ExperienceTimeline'
 import ContactCta from '../../shared/ui/ContactCta.jsx'
 import PortraitSlab from './PortraitSlab.jsx'
+import { STACK_MARKS as marks } from './stackMarks.js'
 import './About.css'
 
 // Ported from the "About.dc.html" file in the greenhueblues Claude Design
@@ -14,47 +15,37 @@ import './About.css'
 // and Meet the man, the Stack marquee, and contact are ported close to
 // verbatim, restyled onto this site's own tokens.
 
-// The stack as the logo row from the source design. The marks are hotlinked
-// from two icon CDNs, so any of them can fail independently — `failed` below
-// swaps a broken icon back to its name rather than leaving a gap. `flat` marks
-// the icons those CDNs only serve in full colour, which need forcing to white.
-const SI = (slug) => `https://cdn.simpleicons.org/${slug}/ffffff`
-const IC = (name) => `https://api.iconify.design/${name}.svg?color=%23ecebe6` // --fg
-
+// The stack as the logo row from the source design. The marks are generated
+// into stackMarks.js from icon packages (scripts/generate-stack-marks.mjs; the
+// sources and licences are in its header) and drawn inline in the text colour,
+// so the row makes no requests of its own.
 const STACK = [
-  { name: 'React', icon: SI('react') },
-  { name: 'Astro', icon: SI('astro') },
-  { name: 'Python', icon: SI('python') },
-  { name: 'C', icon: SI('c') },
-  { name: 'C++', icon: SI('cplusplus') },
-  { name: 'MATLAB', icon: IC('devicon-plain:matlab'), flat: true },
-  { name: 'MongoDB', icon: SI('mongodb') },
-  { name: 'Ethereum', icon: SI('ethereum') },
-  { name: 'Remix IDE', icon: SI('remix') },
-  { name: 'MetaMask', icon: IC('logos:metamask'), flat: true },
-  { name: 'Flutter', icon: SI('flutter') },
-  { name: 'Express', icon: SI('express') },
-  { name: 'Node', icon: SI('nodedotjs') },
-  { name: 'Proteus', icon: SI('proteus') },
-  { name: 'Salesforce', icon: IC('simple-icons:salesforce') },
-  { name: 'Photoshop', icon: IC('simple-icons:adobephotoshop') },
-  { name: 'Illustrator', icon: IC('simple-icons:adobeillustrator') },
+  { name: 'React', mark: marks.react },
+  { name: 'Astro', mark: marks.astro },
+  { name: 'Python', mark: marks.python },
+  { name: 'C', mark: marks.c },
+  { name: 'C++', mark: marks.cplusplus },
+  { name: 'MATLAB', mark: marks.matlab },
+  { name: 'MongoDB', mark: marks.mongodb },
+  { name: 'Ethereum', mark: marks.ethereum },
+  { name: 'Remix IDE', mark: marks.remix },
+  { name: 'MetaMask', mark: marks.metamask },
+  { name: 'Flutter', mark: marks.flutter },
+  { name: 'Express', mark: marks.express },
+  { name: 'Node', mark: marks.nodedotjs },
+  { name: 'Proteus', mark: marks.proteus },
+  { name: 'Salesforce', mark: marks.salesforce },
+  { name: 'Photoshop', mark: marks.photoshop },
+  { name: 'Illustrator', mark: marks.illustrator },
 ]
 
 export default function About() {
-  // Keyed by name, so both copies of a duplicated icon fall back together.
-  const [failed, setFailed] = useState(() => new Set())
-
   useEffect(() => {
     const previous = document.title
     document.title = 'About | greenhueblues'
     return () => {
       document.title = previous
     }
-  }, [])
-
-  const markFailed = useCallback((name) => {
-    setFailed((prev) => (prev.has(name) ? prev : new Set(prev).add(name)))
   }, [])
 
   // Doubled so the -50% keyframe loops seamlessly.
@@ -124,29 +115,14 @@ export default function About() {
       <section className="stack wrap" id="stack">
         <div className="stack-mask">
           <div className="stack-track" aria-hidden="true">
-            {marquee.map(({ name, icon, flat }, i) => {
-              // The name is always rendered: it is the hover label normally,
-              // and takes the icon's place in flow when the CDN has failed.
-              const broken = failed.has(name)
-              return (
-                <span
-                  className={broken ? 'stack-item is-fallback' : 'stack-item'}
-                  key={`${name}-${i}`}
-                >
-                  {!broken && (
-                    <img
-                      className={flat ? 'stack-logo is-flat' : 'stack-logo'}
-                      src={icon}
-                      alt=""
-                      loading="lazy"
-                      draggable="false"
-                      onError={() => markFailed(name)}
-                    />
-                  )}
-                  <span className="stack-name">{name}</span>
-                </span>
-              )
-            })}
+            {marquee.map(({ name, mark }, i) => (
+              <span className="stack-item" key={`${name}-${i}`}>
+                <svg className="stack-logo" viewBox={mark.viewBox}>
+                  <path d={mark.d} fill="currentColor" fillRule={mark.fillRule} />
+                </svg>
+                <span className="stack-name">{name}</span>
+              </span>
+            ))}
           </div>
           {/* The marquee is decorative and duplicated; this is the real list. */}
           <ul className="visually-hidden">

@@ -4,68 +4,82 @@ import gsap from 'gsap'
 import { useHeroTuner } from './useHeroTuner'
 import LiquidLoader from '../../shared/ui/LiquidLoader.jsx'
 import mountainPhoto from '../../assets/about/mountain-photo.webp'
-import mountainRidge from '../../assets/about/mountain-ridge.webp'
-import mountainGlow from '../../assets/about/mountain-glow.webp'
-import skyMask from '../../assets/about/sky-mask.webp'
+import alpenglow from '../../assets/about/hero-alpenglow.webp'
+import skyline from '../../assets/about/hero-skyline.json'
+import { FRAME, HORIZON_Y, NIGHT_SKY, skyMask } from './heroSky.js'
+import { useRealStars } from './useRealStars.js'
 
-// Faithful port of the "About.dc.html" parallax hero from the greenhueblues
-// Claude Design project — a pinned day-to-night mountain reveal driven by
-// scroll. Structure, defs, filters, masks and the GSAP timeline are kept
-// as authored; only the DCLogic class scaffolding around them is React now.
+// The About hero: one real photograph of the Annapurna range at golden hour,
+// pinned while the scroll brings night down on it.
 //
-// How the transition works (worth knowing before touching any of it): the
-// night sky (`ghb-reveal` gradient + stars) is drawn inside a group masked by
-// `ghb-mask`, whose content is a white rect sitting low in the frame plus
-// blurred blobs pushed through `ghb-cloudshape` (feTurbulence +
-// feDisplacementMap) to give the edge an organic, cloud-like ragged shape.
-// Scrolling sweeps that mask upward (y: 275 → -520), so night rises up the
-// sky from the horizon with a soft cloud edge, while `sky-mask.png` keeps all
-// of it clipped to the sky above the ridgeline. Removing the mask does not
-// "simplify" this — it paints the whole sky black at rest and kills the
-// effect entirely.
-// Size and position for all four hero layers. They are one 4:3 frame cut into
-// photo / ridge / glow / sky-mask, so these must stay identical across the four
-// or the composite comes apart. They live in About.css as --hero-bg-pos and
-// --hero-bg-size (rather than as constants here) so the stylesheet can widen the
-// frame on a portrait viewport, where a width-derived size leaves the bottom of
-// the screen uncovered.
-const BG_POS = 'var(--hero-bg-pos)'
-const BG_SIZE = 'var(--hero-bg-size)'
+// Everything in the frame is either the photo or derived from it, and every
+// layer that is cut from the 4:3 frame shares --hero-bg-pos and --hero-bg-size
+// (About.css), so they stay aligned to the pixel on any viewport:
+//
+//   photo     the photograph itself
+//   tint      darkens the land as the light goes
+//   glow      the lit summits, screen-blended: alpenglow holds on the peaks
+//             after the valley has gone dark, then the light leaves them too
+//   night     the night sky, masked to the sky above the ridgeline, so the
+//             real peaks stand against it. Its leading edge is the earth's
+//             shadow rising from the horizon: `sweep` carries a soft-edged
+//             mask upward while `sky` counter-moves by the same amount, so the
+//             sky stays put and only the edge travels. Both are transforms,
+//             so the scrub never repaints.
+//
+// The whole frame drifts up as one piece; nothing inside it slides against
+// anything else.
 const CUE_POINTS = '599,584 599,623 590,613 590,616 600,626 610,616 610,613 601,623 601,584'
 
+// The sky above the true ridgeline (traced from the photograph, see
+// scripts/build-hero-layers.mjs): the night is only ever drawn there, so the
+// real peaks stand in front of it.
+const SKY_MASK = skyMask(skyline.points)
+
+// The camera that took the photo, as far as the frame can tell: a phone's
+// ~51 degree vertical field, eye level at HORIZON_Y, facing just east of
+// north up the range. The stars are placed through the same lens.
+const CAMERA = { width: FRAME.width, height: FRAME.height, focal: 1258, horizonY: HORIZON_Y, azimuth: 10, roll: 0 }
+
+// The frame is shown 1.3 to 2x its own size, and a star smaller than a
+// screen pixel just vanishes: the faintest are drawn at about one pixel.
+// The observer stands on the south side of the Annapurna range, where a
+// north-facing view like this one is taken from (approximate: half a degree
+// either way moves the sky by a few frame pixels).
+const STARS = {
+  observer: { latitude: 28.4, longitude: 83.9, height: 3000 },
+  camera: CAMERA,
+  sizes: { min: 0.8, max: 2.4 },
+}
+
 // The authored values. Every one of these is dial-able in dev via Tweakpane
-// (run the dev server and hit /about?tune) — see useHeroTuner.js. Tune by eye,
+// (run the dev server and hit /about?tune), see useHeroTuner.js. Tune by eye,
 // then paste the result back in here.
 const TUNING = {
-  photoY: -78,          // base photo parallax travel
-  layerY: -34,          // ridge / sky / tint travel
-  cloudY: -330,         // cirrus drift
-  maskY: -520,          // how far the night sweep rises
-  nightTint: 1,         // night tint ceiling
-  glowTo: 1,            // sunlit-peak glow at full night
-  cloudDim: 0.4,        // cirrus brightness at full night
+  frameY: -56,          // how far the whole photograph drifts up
+  sweepFrom: 60,        // night's edge at rest, % of the layer: below the frame
+  sweepTo: -16,         // ...and at full night: clear above it
+  nightTint: 1,         // how dark the land gets
+  glowTo: 1,            // alpenglow at its strongest
+  glowPeakAt: 0.45,     // when the last light is strongest
+  starsFrom: 0.4,       // stars come out
   lerp: 0.12,           // how hard the scrub lags the scroll
   appearAt: 0.1,        // standfirst reveals
   appearFadeFrom: 0.78, // standfirst + cue retire
 }
 
-// The four layers of the frame, and about half a megabyte of it. They arrive
-// independently and the composite is wrong until the last one lands — the ridge
-// without its glow, the night sky masked against a photo that is not there yet —
-// so the loader holds the frame rather than letting it assemble itself on
-// screen. This is the wait the loader exists for; everything else on the site is
-// text and a chunk.
-const HERO_LAYERS = [mountainPhoto, mountainRidge, mountainGlow, skyMask]
+// The rasters the frame needs before it can be shown at all. They arrive
+// independently and the composite is wrong until the last one lands, so the
+// loader holds the frame rather than letting it assemble itself on screen.
+const HERO_LAYERS = [mountainPhoto, alpenglow]
 
 // Past this a loading state has become a wall. A visitor on a bad connection
-// should get the hero half-composited — which is exactly what they would have
-// had before this — rather than a blob that never lifts.
+// should get the hero half-composited rather than a blob that never lifts.
 const HERO_TIMEOUT_MS = 8000
 
 // The layers are CSS backgrounds, so there is no load event on any element to
-// wait for. Pulling the same four URLs through an Image() gives one: the
-// browser serves both requests from a single fetch, so this costs nothing over
-// what the hero was already downloading.
+// wait for. Pulling the same URLs through an Image() gives one: the browser
+// serves both requests from a single fetch.
 function useHeroLayersReady() {
   const [ready, setReady] = useState(false)
 
@@ -112,16 +126,13 @@ function useHeroLayersReady() {
 export default function AboutHero() {
   const navigate = useNavigate()
   const layersReady = useHeroLayersReady()
-  const photoRef = useRef(null)
-  const fgRef = useRef(null)
+  const frameRef = useRef(null)
+  const tintRef = useRef(null)
   const glowRef = useRef(null)
-  const nightSvgRef = useRef(null)
-  const nighttintRef = useRef(null)
+  const sweepRef = useRef(null)
+  const skyRef = useRef(null)
   const starsRef = useRef(null)
-  const cloud1Ref = useRef(null)
-  const cloud2Ref = useRef(null)
   const appearRef = useRef(null)
-  const cueRef = useRef(null)
   const arrowRef = useRef(null)
   const btnRef = useRef(null)
   const distRef = useRef(null)
@@ -130,6 +141,7 @@ export default function AboutHero() {
   // effect below runs exactly once; only the dev panel ever replaces it.
   const [t, setTuning] = useState(TUNING)
   useHeroTuner(TUNING, setTuning)
+  useRealStars(starsRef, STARS, layersReady)
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -159,25 +171,19 @@ export default function AboutHero() {
       return removeListeners
     }
 
-    // The authored timeline, tween for tween (parallaxDepth = 1).
+    const glowPeak = Math.min(0.95, Math.max(0.05, t.glowPeakAt))
     const tl = gsap.timeline({ paused: true, defaults: { duration: 1, ease: 'none' } })
-      .fromTo(photoRef.current, { y: 0 }, { y: t.photoY }, 0)
-      .fromTo([fgRef.current, glowRef.current, nightSvgRef.current, nighttintRef.current], { y: 0 }, { y: t.layerY }, 0)
-      .fromTo(nighttintRef.current, { opacity: 0 }, { opacity: t.nightTint }, 0)
-      .fromTo(glowRef.current, { opacity: 0.35 }, { opacity: t.glowTo }, 0)
-      .fromTo(starsRef.current, { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.4)
-      .fromTo(cloud1Ref.current, { filter: 'brightness(1) saturate(1)' }, { filter: 'brightness(0.34) saturate(0.72)' }, 0)
-      .fromTo(cloud2Ref.current, { filter: 'brightness(1)' }, { filter: `brightness(${t.cloudDim})` }, 0)
-      .fromTo(cloud2Ref.current, { y: -40 }, { y: t.cloudY }, 0)
-      .fromTo(cloud1Ref.current, { y: 275 }, { y: t.maskY }, 0)
-      // The scroll cue is hero furniture too — retire it with the section
+      .fromTo(frameRef.current, { y: 0 }, { y: t.frameY }, 0)
+      .fromTo(tintRef.current, { opacity: 0 }, { opacity: t.nightTint }, 0)
+      .fromTo(glowRef.current, { opacity: 0.35 }, { opacity: t.glowTo, duration: glowPeak }, 0)
+      .to(glowRef.current, { opacity: 0, duration: 1 - glowPeak }, glowPeak)
+      // y: 0 so GSAP drops the px offset it parses from the resting CSS transform.
+      .fromTo(sweepRef.current, { y: 0, yPercent: t.sweepFrom }, { y: 0, yPercent: t.sweepTo }, 0)
+      .fromTo(skyRef.current, { y: 0, yPercent: -t.sweepFrom }, { y: 0, yPercent: -t.sweepTo }, 0)
+      .fromTo(starsRef.current, { opacity: 0 }, { opacity: 1, duration: Math.max(0.05, 0.9 - t.starsFrom) }, t.starsFrom)
+      // The scroll cue is hero furniture too: retire it with the section
       // rather than leaving it floating over the bio that scrolls up next.
-      .fromTo(
-        [arrowRef.current, cueRef.current],
-        { opacity: 1 },
-        { opacity: 0, duration: 1 - t.appearFadeFrom },
-        t.appearFadeFrom
-      )
+      .fromTo(arrowRef.current, { opacity: 1 }, { opacity: 0, duration: 1 - t.appearFadeFrom }, t.appearFadeFrom)
 
     let eased = 0
     let appearArmed = false
@@ -256,117 +262,29 @@ export default function AboutHero() {
     // The flag the stylesheet fades the frame in on. Holding the hero back
     // until its layers exist is not the same job as the loader on top of it:
     // the loader says a wait is happening, this stops the wait being spent
-    // looking at a ridge with no mountain under it and a night sky masked
-    // against nothing.
+    // looking at half a composite.
     <div className="hero-wrap" data-hero-ready={layersReady ? '' : undefined}>
       <LiquidLoader show={!layersReady} label="Loading About" />
       <div className="hero-dist" ref={distRef} />
       <div className="hero-stage">
-        <div
-          className="hero-photo"
-          ref={photoRef}
-          aria-hidden="true"
-          style={{ background: `url(${mountainPhoto}) ${BG_POS} / ${BG_SIZE} no-repeat` }}
-        />
-        <div className="hero-scrim" aria-hidden="true" />
+        <div className="hero-frame" ref={frameRef} aria-hidden="true">
+          <div className="hero-layer hero-photo" style={{ backgroundImage: `url(${mountainPhoto})` }} />
+          <div className="hero-layer hero-scrim" />
+          <div className="hero-layer hero-nighttint" ref={tintRef} />
+          <div className="hero-layer hero-glow" ref={glowRef} style={{ backgroundImage: `url(${alpenglow})` }} />
+          <div
+            className="hero-layer hero-night"
+            style={{ maskImage: SKY_MASK, WebkitMaskImage: SKY_MASK }}
+          >
+            <div className="hero-layer hero-sweep" ref={sweepRef}>
+              <div className="hero-layer hero-sky" ref={skyRef} style={{ backgroundImage: NIGHT_SKY }}>
+                <div className="hero-layer hero-stars" ref={starsRef} />
+              </div>
+            </div>
+          </div>
+        </div>
 
-        <svg
-          ref={nightSvgRef}
-          className="hero-night-svg"
-          viewBox="0 0 1200 800"
-          preserveAspectRatio="xMidYMid slice"
-          aria-hidden="true"
-          style={{
-            maskImage: `url(${skyMask})`,
-            WebkitMaskImage: `url(${skyMask})`,
-            maskSize: BG_SIZE,
-            WebkitMaskSize: BG_SIZE,
-            maskPosition: BG_POS,
-            WebkitMaskPosition: BG_POS,
-            maskRepeat: 'no-repeat',
-            WebkitMaskRepeat: 'no-repeat',
-          }}
-        >
-          <g mask="url(#ghb-mask)">
-            <rect fill="url(#ghb-reveal)" x="-200" y="-200" width="1600" height="1200" />
-            <g ref={starsRef} fill="#dfe8ff">
-              {STARS.map(([cx, cy, r, o], i) => (
-                <circle key={i} cx={cx} cy={cy} r={r} opacity={o} />
-              ))}
-            </g>
-            <polyline ref={cueRef} fill="rgba(255,255,255,.75)" points={CUE_POINTS} />
-          </g>
-        </svg>
-
-        <div
-          className="hero-fg"
-          ref={fgRef}
-          aria-hidden="true"
-          style={{ background: `url(${mountainRidge}) ${BG_POS} / ${BG_SIZE} no-repeat` }}
-        />
-        <div className="hero-nighttint" ref={nighttintRef} aria-hidden="true" />
-        <div
-          className="hero-glow"
-          ref={glowRef}
-          aria-hidden="true"
-          style={{ background: `url(${mountainGlow}) ${BG_POS} / ${BG_SIZE} no-repeat` }}
-        />
-
-        <svg className="hero-night-svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <defs>
-            <g id="ghb-blobs">
-              <ellipse cx="110" cy="624" rx="200" ry="42" />
-              <ellipse cx="340" cy="610" rx="160" ry="50" />
-              <ellipse cx="705" cy="606" rx="180" ry="52" />
-              <ellipse cx="1085" cy="614" rx="170" ry="46" />
-              <ellipse cx="470" cy="644" rx="260" ry="34" />
-              <ellipse cx="860" cy="648" rx="270" ry="32" />
-            </g>
-            <filter id="ghb-cloudshape" x="-35%" y="-90%" width="170%" height="320%" colorInterpolationFilters="sRGB">
-              <feTurbulence type="fractalNoise" baseFrequency="0.0072 0.0115" numOctaves="5" seed="17" result="n" />
-              <feGaussianBlur in="SourceGraphic" stdDeviation="15" result="s" />
-              <feDisplacementMap in="s" in2="n" scale="165" xChannelSelector="R" yChannelSelector="G" result="d" />
-              <feComponentTransfer in="d" result="m">
-                <feFuncA type="table" tableValues="0 0 0.06 0.42 0.86 1 1" />
-              </feComponentTransfer>
-              <feGaussianBlur in="m" stdDeviation="2.5" />
-            </filter>
-            <filter id="ghb-cirrus" x="-30%" y="-260%" width="160%" height="620%" colorInterpolationFilters="sRGB">
-              <feTurbulence type="fractalNoise" baseFrequency="0.0035 0.045" numOctaves="4" seed="5" result="n" />
-              <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="s" />
-              <feDisplacementMap in="s" in2="n" scale="130" xChannelSelector="R" yChannelSelector="G" result="d" />
-              <feComponentTransfer in="d">
-                <feFuncA type="table" tableValues="0 0 0.18 0.48 0.8 1" />
-              </feComponentTransfer>
-            </filter>
-            <linearGradient id="ghb-reveal" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#101f36" />
-              <stop offset="0.46" stopColor="#0a1424" />
-              <stop offset="1" stopColor="#060a14" />
-            </linearGradient>
-            <linearGradient id="ghb-cloud" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#d5e3ee" />
-              <stop offset="0.55" stopColor="#a9cbe6" />
-              <stop offset="1" stopColor="#7f9fb8" />
-            </linearGradient>
-            <mask id="ghb-mask" maskUnits="userSpaceOnUse" x="-400" y="-1200" width="2000" height="3600">
-              <g ref={cloud1Ref}>
-                <rect fill="#fff" x="-200" y="600" width="1600" height="2400" />
-                <g fill="#fff" filter="url(#ghb-cloudshape)">
-                  <use href="#ghb-blobs" />
-                </g>
-              </g>
-            </mask>
-          </defs>
-
-          <g ref={cloud2Ref} opacity=".34">
-            <g fill="url(#ghb-cloud)" filter="url(#ghb-cirrus)">
-              <ellipse cx="260" cy="252" rx="270" ry="18" />
-              <ellipse cx="760" cy="214" rx="320" ry="15" />
-              <ellipse cx="1080" cy="272" rx="230" ry="16" />
-            </g>
-          </g>
-
+        <svg className="hero-overlay" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <polyline ref={arrowRef} className="hero-cue" points={CUE_POINTS} />
           <rect ref={btnRef} className="hero-arrowbtn" width="120" height="90" x="540" y="562" opacity="0" />
         </svg>
@@ -379,18 +297,3 @@ export default function AboutHero() {
     </div>
   )
 }
-
-// Star field, ported verbatim (coordinates in the 1200×800 viewBox).
-const STARS = [
-  [437, 99, 2.03, 0.58], [737, 413, 2.25, 0.72], [569, 391, 1.13, 0.59], [435, 65, 2.04, 0.57], [355, 27, 1.15, 0.73],
-  [1211, -179, 2.44, 0.64], [1165, 331, 1.07, 0.44], [71, 252, 1.23, 0.30], [1203, -164, 1.92, 0.52], [38, -175, 1.35, 0.58],
-  [1398, 394, 2.34, 0.42], [1095, 106, 1.45, 0.37], [1394, 4, 0.93, 0.50], [420, 152, 1.38, 0.62], [40, 238, 2.40, 0.45],
-  [332, -67, 1.73, 0.55], [383, 386, 1.80, 0.61], [-73, 380, 2.31, 0.47], [-44, 1, 1.20, 0.40], [824, 64, 1.11, 0.52],
-  [-28, -61, 1.33, 0.26], [-199, 286, 1.79, 0.52], [-190, 27, 1.69, 0.60], [336, -34, 2.40, 0.34], [809, 176, 1.17, 0.33],
-  [-148, 194, 2.27, 0.30], [158, -17, 2.35, 0.37], [652, -176, 1.40, 0.54], [486, -71, 1.93, 0.73], [1364, 88, 1.88, 0.56],
-  [-47, -182, 2.44, 0.58], [877, 277, 1.89, 0.63], [1240, 44, 2.07, 0.41], [388, -46, 1.33, 0.32], [1043, 117, 0.96, 0.66],
-  [336, 285, 1.63, 0.60], [56, 5, 1.62, 0.40], [247, 134, 1.20, 0.35], [-129, -29, 1.89, 0.61], [-127, -48, 0.96, 0.51],
-  [1161, 142, 1.07, 0.35], [34, -189, 2.47, 0.71], [-24, 421, 1.92, 0.60], [-45, 264, 1.63, 0.47], [1330, 127, 1.84, 0.53],
-  [712, -158, 2.20, 0.34], [492, -149, 2.17, 0.41], [367, 331, 0.92, 0.71], [780, -67, 2.04, 0.40], [14, 4, 2.02, 0.51],
-  [648, -86, 2.25, 0.54], [-84, 218, 1.75, 0.57], [1278, 190, 1.72, 0.62], [145, -38, 2.27, 0.41],
-]
