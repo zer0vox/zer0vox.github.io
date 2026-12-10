@@ -2,12 +2,16 @@ import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SiteNav, SiteFooter } from '../shell/SiteChrome'
-import ambientImg from '../../assets/philosophy/ambient-grain.webp'
 import heroImg from '../../assets/philosophy/hero-ridgeline.webp'
 import markBandImg from '../../assets/philosophy/mark-band.webp'
 import practiceImg from '../../assets/philosophy/practice.webp'
 import markLogo from '../../assets/philosophy/greenhueblues-mark.webp'
 import ContactCta from '../../shared/ui/ContactCta.jsx'
+import Moon from './Moon.jsx'
+import PhaseStrip from './PhaseStrip.jsx'
+import { STARS_A, STARS_B } from './sky.js'
+import { PHASES } from './tonight.js'
+import { scrollToOffset } from '../../shared/scroll/lenis.js'
 import './Philosophy.css'
 
 // The six stages the dial turns through. Devanagari numerals are the design's,
@@ -44,6 +48,33 @@ const LENS_PITCH = SPREAD * 3  // px the focal scale travels per stage
 const INERTIA = 0.13     // fraction of the gap the dial closes per 60fps frame
 const DETENTS = true     // let the drum settle onto the nearest stage at rest
 const DEV_DIGITS = '०१२३४५६७८९'
+// One moon, for the whole page. It starts as a hair of a new moon over the
+// opening, grows through the statement and the photograph, and the six stages of
+// the dial are the six phases after it (Notice a waxing crescent, Ratio the full
+// moon, Release the last quarter), so the drum and the moon are the same turn.
+// After the dial it thins to the last sliver by the close and is new again at the
+// foot of the page, ready for the next Notice. Make sits on the waning side
+// because that is where things are taken away; Release is half dark again.
+const PHASE_COUNT = PHASES.length
+const stagePhase = (stage) => (stage + 1) / PHASE_COUNT
+
+// Where the moon is at the start of each stretch of page before and after the
+// dial, as [section, phase]; layout() turns the sections into scroll offsets.
+const BEFORE_DIAL = [['top', 0.02], ['statement', 0.06], ['view', 0.1]]
+const AFTER_DIAL = [['mark', 0.85], ['practice', 0.875], ['cta', 0.95], ['end', 1]]
+
+// Phase at scroll offset y along a list of [offset, phase] stops, in order.
+function along(stops, y) {
+  if (y <= stops[0][0]) return stops[0][1]
+  for (let i = 1; i < stops.length; i++) {
+    if (y <= stops[i][0]) {
+      const [y0, p0] = stops[i - 1]
+      const [y1, p1] = stops[i]
+      return p0 + ((p1 - p0) * (y - y0)) / Math.max(1, y1 - y0)
+    }
+  }
+  return stops[stops.length - 1][1]
+}
 
 const toDevanagari = (n) => String(n).padStart(2, '0').replace(/\d/g, (d) => DEV_DIGITS[+d])
 
@@ -59,6 +90,14 @@ export default function Philosophy() {
   const ticksRef = useRef(null)
   const scaleRef = useRef(null)
   const lensIndexRef = useRef(null)
+  const moonRef = useRef(null)
+  const statementRef = useRef(null)
+  const markRef = useRef(null)
+  const practiceRef = useRef(null)
+  // The phase strip's buttons, so the loop can mark the current one, and the
+  // jump the strip calls (set by the loop, which owns the page's layout).
+  const phaseItemsRef = useRef([])
+  const goRef = useRef(null)
 
   useEffect(() => {
     const previous = document.title
@@ -66,6 +105,23 @@ export default function Philosophy() {
     return () => {
       document.title = previous
     }
+  }, [])
+
+  // The photograph's band loads its pictures only when it is a screen or so
+  // away: it sits below the opening, and nobody needs it on the first paint.
+  useEffect(() => {
+    const el = heroRef.current
+    if (!el) return undefined
+    const watch = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        el.classList.add('is-near')
+        watch.disconnect()
+      },
+      { rootMargin: '200px 0px' }
+    )
+    watch.observe(el)
+    return () => watch.disconnect()
   }, [])
 
   useEffect(() => {
@@ -105,6 +161,12 @@ export default function Philosophy() {
     let target = 0
     let vel = 0
     let lastCopy = -1
+    // NaN so the first frame always paints, whatever phase the page opens on.
+    let lastPhase = NaN
+    let lastDrawnPhase = NaN
+    let lastActive = -1
+    let wasGone = false
+    const moonEl = document.querySelector('.ph-moon--page')
     let lastTarget = null
     let rest = 0
     let lastT = 0
@@ -123,6 +185,68 @@ export default function Philosophy() {
       const total = Math.max(1, rect.height - window.innerHeight)
       const p = Math.min(1, Math.max(0, -rect.top / total))
       target = p * (STAGES.length - 1)
+    }
+
+    // Where the moon's stretches of page start, as scroll offsets: the centre of
+    // each section is when it is the one on screen. Measured again whenever the
+    // page changes height (fonts, resize), not per frame.
+    const layout = {
+      before: [[0, BEFORE_DIAL[0][1]]],
+      after: [[0, AFTER_DIAL[0][1]]],
+      dialStart: 0,
+      dialEnd: 1,
+      practice: 0,
+    }
+    const measureLayout = () => {
+      const vh = window.innerHeight
+      const sy = window.scrollY
+      const centre = (el) => {
+        if (!el) return 0
+        const r = el.getBoundingClientRect()
+        return Math.max(0, r.top + sy + r.height / 2 - vh / 2)
+      }
+      const track = trackRef.current
+      if (!track) return
+      const tr = track.getBoundingClientRect()
+      layout.dialStart = tr.top + sy
+      layout.dialEnd = Math.max(layout.dialStart + 1, tr.top + sy + tr.height - vh)
+      const where = {
+        top: 0,
+        statement: centre(statementRef.current),
+        view: centre(heroRef.current),
+        mark: centre(markRef.current),
+        practice: centre(practiceRef.current),
+        cta: centre(document.getElementById('contact')),
+        end: Math.max(0, document.documentElement.scrollHeight - vh),
+      }
+      layout.practice = where.practice
+      // Offsets must only ever increase, or the interpolation runs backwards.
+      const stops = (list, from) => {
+        let prev = from
+        return list.map(([name, phase]) => {
+          prev = Math.max(prev + 1, where[name])
+          return [prev, phase]
+        })
+      }
+      const before = stops(BEFORE_DIAL, -1)
+      before.push([Math.max(layout.dialStart, before[before.length - 1][0] + 1), stagePhase(0)])
+      layout.before = before
+      layout.after = [[layout.dialEnd, stagePhase(STAGES.length - 1)], ...stops(AFTER_DIAL, layout.dialEnd)]
+    }
+
+    // Where the page's moon is in its cycle. Over the dial it is the drum's own
+    // position, so the moon and the stage names always agree.
+    const phaseNow = () => {
+      const y = window.scrollY
+      // Outside the dial, carry whatever the drum still has to catch up, so a
+      // fast scroll out of either end turns the moon on instead of snapping it.
+      const lag = stagePhase(idx) - stagePhase(target)
+      let p
+      if (y < layout.dialStart) p = along(layout.before, y) + lag
+      else if (y > layout.dialEnd) p = along(layout.after, y) + lag
+      else p = stagePhase(idx)
+      // With reduced motion the moon holds on a named phase, like the copy does.
+      return reduced ? Math.round(p * PHASE_COUNT) / PHASE_COUNT : p
     }
 
     const sizeGlyphCanvas = () => {
@@ -314,6 +438,34 @@ export default function Philosophy() {
         })
       }
 
+      // Past the dial the moon steps aside: the copy below runs under where it
+      // sits. The strip keeps showing where the page is in its cycle.
+      const gone = window.scrollY > layout.dialEnd + window.innerHeight * 0.2
+      if (gone !== wasGone) {
+        wasGone = gone
+        moonEl?.classList.toggle('is-away', gone)
+      }
+
+      // The moon, and which of the eight named phases it is nearest to.
+      const phase = Math.round(phaseNow() * 1000) / 1000
+      // While it is faded out it is not redrawn; it catches up on its way back.
+      if (!gone && phase !== lastDrawnPhase) {
+        lastDrawnPhase = phase
+        moonRef.current?.setPhase(phase)
+      }
+      if (phase !== lastPhase) {
+        lastPhase = phase
+        const active = Math.round(phase * PHASE_COUNT) % PHASE_COUNT
+        if (active !== lastActive) {
+          lastActive = active
+          phaseItemsRef.current.forEach((button, i) => {
+            if (!button) return
+            if (i === active) button.setAttribute('aria-current', 'true')
+            else button.removeAttribute('aria-current')
+          })
+        }
+      }
+
       const ci = Math.max(0, Math.min(STAGES.length - 1, Math.round(idx)))
       if (ci !== lastCopy) {
         lastCopy = ci
@@ -428,10 +580,41 @@ export default function Philosophy() {
       if (!cancelled) glyphShown = -1
     })
 
+    // Phase i's place on the page: the opening for the new moon, the dial stage
+    // for the six after it (the drum then settles on that stage), the close for
+    // the last sliver.
+    goRef.current = (i) => {
+      measureLayout()
+      const stage = Math.min(STAGES.length - 1, Math.max(0, i - 1))
+      const y =
+        i === 0
+          ? 0
+          : i === PHASE_COUNT - 1
+            ? layout.practice
+            : layout.dialStart + (stage / (STAGES.length - 1)) * (layout.dialEnd - layout.dialStart)
+      if (reduced) window.scrollTo(0, Math.round(y))
+      else scrollToOffset(Math.round(y))
+    }
+
+    measureLayout()
+    let layoutFrame = 0
+    const remeasure = () => {
+      cancelAnimationFrame(layoutFrame)
+      layoutFrame = requestAnimationFrame(measureLayout)
+    }
+    window.addEventListener('resize', remeasure)
+    const heightWatch = typeof ResizeObserver === 'function' ? new ResizeObserver(remeasure) : null
+    heightWatch?.observe(document.body)
+    document.fonts?.ready.then(remeasure)
+
     rafId = requestAnimationFrame(loop)
 
     return () => {
       cancelled = true
+      goRef.current = null
+      cancelAnimationFrame(layoutFrame)
+      window.removeEventListener('resize', remeasure)
+      heightWatch?.disconnect()
       cancelAnimationFrame(rafId)
       window.removeEventListener('mousemove', onGlyphMove)
       window.removeEventListener('mouseout', onGlyphOut)
@@ -458,20 +641,58 @@ export default function Philosophy() {
         </filter>
       </svg>
 
-      <div className="ph-ambient" aria-hidden="true" data-ambient style={{ backgroundImage: `url(${ambientImg})` }} />
-      <div className="ph-ambient-veil" aria-hidden="true" />
+      <div className="ph-sky" aria-hidden="true">
+        <span className="ph-stars ph-stars--a" style={{ boxShadow: STARS_A }} />
+        <span className="ph-stars ph-stars--b" style={{ boxShadow: STARS_B }} />
+      </div>
+
+      {/* One moon for the whole page, fixed in place; the loop below turns it. */}
+      <Moon ref={moonRef} className="ph-moon--page" phase={0.02} />
 
       <SiteNav />
 
       <main id="main">
 
-      <section className="ph-hero" id="top" ref={heroRef}>
-        <div className="ph-hero-photo" aria-hidden="true" style={{ backgroundImage: `url(${heroImg})` }} />
-        <div className="ph-hero-bloom" aria-hidden="true" style={{ backgroundImage: `url(${heroImg})` }} />
+      <section className="ph-open" id="top">
+        <div className="ph-open-copy">
+          <h1 className="ph-open-title">
+            How an idea gets from a ridgeline at five in the morning to something you can hold in your hands.
+          </h1>
+          <PhaseStrip itemsRef={phaseItemsRef} onGo={(i) => goRef.current?.(i)} />
+        </div>
+      </section>
+
+      <section className="ph-statement" id="statement" ref={statementRef}>
+        <div className="inner">
+          {/* Hard break on the sentence boundary: in Zodiak both sentences
+              set the same width, so balance alone can float the second "I"
+              up onto line one. "I don't have ideas." fits one line at every
+              width, down to the 36px floor on a 390px phone. */}
+          <p className="ph-statement-lead">I don&apos;t have ideas.<br /> I notice them, then get out of the way.</p>
+          <p className="ph-statement-body">
+            What follows is the whole method, such as it is. It is not a process diagram and it does not run
+            in a straight line. It turns, and the same six stages keep coming back around.
+          </p>
+        </div>
+      </section>
+
+      {/* The photograph, as a band between the statement and the dial. Its
+          blueprint layer is revealed under the cursor, as it was in the hero. */}
+      <section className="ph-view" id="view" ref={heroRef}>
+        <img
+          className="ph-view-photo"
+          src={heroImg}
+          alt="A person seen from behind, in silhouette, looking out over a city lit up at night."
+          width="2560"
+          height="1920"
+          loading="lazy"
+          decoding="async"
+        />
+        <div className="ph-view-bloom" aria-hidden="true" />
 
         <div className="ph-blueprint" ref={bpRef} aria-hidden="true">
           <div className="ph-bp-grid" />
-          <div className="ph-bp-edges" style={{ backgroundImage: `url(${heroImg})` }} />
+          <div className="ph-bp-edges" />
           <svg className="ph-bp-lines" viewBox="0 0 1600 900" preserveAspectRatio="none">
             <g fill="none" style={{ stroke: 'var(--blue)' }} strokeWidth="1" vectorEffect="non-scaling-stroke">
               <path className="flow-a" d="M-40 300 C 380 120, 900 250, 1660 90" strokeOpacity=".5" strokeDasharray="10 8" />
@@ -496,27 +717,7 @@ export default function Philosophy() {
         </div>
 
         <div className="ph-ring" ref={ringRef} aria-hidden="true" />
-        <div className="ph-hero-scrim" aria-hidden="true" />
-
-        <div className="ph-hero-copy">
-          <h1 className="ph-hero-title">
-            How an idea gets from a ridgeline at five in the morning to something you can hold in your hands.
-          </h1>
-        </div>
-      </section>
-
-      <section className="ph-statement" id="statement">
-        <div className="inner">
-          {/* Hard break on the sentence boundary: in Zodiak both sentences
-              set the same width, so balance alone can float the second "I"
-              up onto line one. "I don't have ideas." fits one line at every
-              width, down to the 36px floor on a 390px phone. */}
-          <p className="ph-statement-lead">I don&apos;t have ideas.<br /> I notice them, then get out of the way.</p>
-          <p className="ph-statement-body">
-            What follows is the whole method, such as it is. It is not a process diagram and it does not run
-            in a straight line. It turns, and the same six stages keep coming back around.
-          </p>
-        </div>
+        <div className="ph-view-scrim" aria-hidden="true" />
       </section>
 
       <section className="ph-dial-track" id="dial" ref={trackRef}>
@@ -580,7 +781,7 @@ export default function Philosophy() {
         ))}
       </ul>
 
-      <section className="ph-mark">
+      <section className="ph-mark" ref={markRef}>
         <div className="ph-mark-photo" aria-hidden="true" style={{ backgroundImage: `url(${markBandImg})` }} />
         <div className="ph-mark-scrim" aria-hidden="true" />
         <div className="ph-mark-band">
@@ -591,7 +792,7 @@ export default function Philosophy() {
         </div>
       </section>
 
-      <section className="ph-practice">
+      <section className="ph-practice" ref={practiceRef}>
         <div className="ph-practice-photo" aria-hidden="true" style={{ backgroundImage: `url(${practiceImg})` }} />
         <div className="ph-practice-scrim" aria-hidden="true" />
         <div className="ph-practice-blur" aria-hidden="true" />

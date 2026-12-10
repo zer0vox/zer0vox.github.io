@@ -3,10 +3,19 @@
    only the values this page invents on its own are literals. */
 
 .ph {
+  /* The page's own night: a touch bluer than the site's near-black, so the stars
+     and the moon sit in a sky and not on a screen. Sections that let it show
+     through tint with it too. */
+  --ph-night-rgb: 6, 8, 15;
+  /* Where the page's moon sits. The sky reads it too, to leave no star behind
+     the moon. */
+  --moon-size: clamp(104px, 11vw, 168px);
+  --moon-right: 78px;
+  --moon-top: clamp(104px, 15vh, 160px);
   position: relative;
   min-height: 100vh;
   min-height: 100svh;
-  background: var(--bg);
+  background: rgb(var(--ph-night-rgb));
 }
 
 .ph a {
@@ -25,98 +34,93 @@
   opacity: .7;
 }
 
-/* Ambient ------------------------------------------------------------------ */
+/* Sky ---------------------------------------------------------------------- */
 
-.ph-ambient,
-.ph-ambient-veil {
+/* A sparse, static starfield behind the whole page (the stars are box-shadows,
+   see sky.js). Two layers that twinkle out of step, slowly, in opacity only. */
+.ph-sky {
   position: fixed;
   inset: 0;
   z-index: 0;
+  pointer-events: none;
+  /* The moon's night side lets the sky through, but the real moon hides the
+     stars behind it: none is drawn there. */
+  --moon-r: calc(var(--moon-size) / 2);
+  --moon-hole: radial-gradient(circle at calc(100% - var(--moon-right) - var(--moon-r)) calc(var(--moon-top) + var(--moon-r)), transparent var(--moon-r), #000 calc(var(--moon-r) + 1px));
+  -webkit-mask-image: var(--moon-hole);
+  mask-image: var(--moon-hole);
 }
 
-/* The ridgeline is meant to be felt rather than looked at, but it was being
-   crushed twice over — a .16 opacity under a near-solid vignette. Opened up to
-   where the peaks and the flag actually read, with the veil still closing to
-   solid at the edges so every section keeps a dark ground under its type. */
-.ph-ambient {
-  background-size: cover;
-  background-position: center;
-  opacity: .34;
-  filter: saturate(.8) contrast(1.02) brightness(1.12);
-  animation: ph-drift 26s var(--ease) infinite;
+.ph-stars {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  border-radius: 50%;
+  background: transparent;
+  animation: ph-twinkle 9s ease-in-out infinite;
 }
 
-.ph-ambient-veil {
-  background: radial-gradient(120% 90% at 50% 40%, rgba(var(--bg-rgb), .08) 0%, rgba(var(--bg-rgb), .68) 62%, var(--bg) 100%);
+.ph-stars--b {
+  animation-duration: 13s;
+  animation-delay: -5s;
 }
 
-@keyframes ph-drift {
-  0% { transform: scale(1.06) translate3d(0, 0, 0); }
-  50% { transform: scale(1.12) translate3d(-1.6%, -1.2%, 0); }
-  100% { transform: scale(1.06) translate3d(0, 0, 0); }
+@keyframes ph-twinkle {
+  0%, 100% { opacity: .55; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-stars {
+    animation: none;
+  }
 }
 
 @keyframes ph-flow {
   to { stroke-dashoffset: -240; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ph [data-ambient] {
-    animation: none !important;
-  }
-}
-
 /* Header and footer come from SiteChrome and are styled by index.css, so this
    file covers only the page body between them. */
 
-/* Hero --------------------------------------------------------------------- */
+/* Opening ------------------------------------------------------------------ */
 
-.ph-hero {
+/* The page opens on the night itself: stars, a hair of a new moon at the side,
+   the title, and the eight phases under it. The photograph comes later, as a
+   band (see .ph-view). */
+.ph-open {
   position: relative;
   z-index: 1;
   min-height: 100vh;
   min-height: 100svh;
   display: flex;
   align-items: flex-end;
-  background: #000;
-  overflow: hidden;
 }
 
-.ph-hero-photo,
-.ph-hero-bloom {
+/* A low glow where the earth meets the sky, so the opening has a horizon. */
+.ph-open::before {
+  content: '';
   position: absolute;
-  inset: 0;
-  background-size: cover;
-  background-position: center 66%;
+  inset: auto 0 0 0;
+  height: 46%;
+  background: radial-gradient(90% 100% at 50% 100%, rgba(var(--blue-rgb), .11) 0%, rgba(var(--blue-rgb), .03) 46%, rgba(var(--blue-rgb), 0) 74%);
+  pointer-events: none;
 }
 
-.ph-hero-photo {
-  opacity: .8;
-  filter: brightness(1.5) contrast(1.1) saturate(1.14);
-}
-
-.ph-hero-bloom {
-  mix-blend-mode: screen;
-  opacity: .45;
-  filter: brightness(1.6) contrast(1.5) saturate(1.3) blur(7px);
-}
-
-.ph-hero-scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, .7) 0%, rgba(0, 0, 0, .1) 38%, rgba(0, 0, 0, .92) 100%);
-}
-
-.ph-hero-copy {
+.ph-open-copy {
   position: relative;
   max-width: var(--max);
   margin-inline: auto;
   padding-inline: var(--pad-x);
-  padding-bottom: var(--section-y);
+  padding-bottom: clamp(28px, 5vh, 56px);
   width: 100%;
+  display: grid;
+  gap: clamp(36px, 7vh, 80px);
 }
 
-.ph-hero-title {
+.ph-open-title {
   margin: 0;
   max-width: 22ch;
   font-family: var(--display-font);
@@ -126,7 +130,138 @@
   line-height: 1.05;
   color: var(--mist);
   text-wrap: balance;
-  text-shadow: 0 2px 24px rgba(0, 0, 0, .55);
+}
+
+/* The eight phases. The moon passes through them as the page is read; each is
+   a button that goes to where it gets there. */
+.ph-phases {
+  display: grid;
+  gap: 18px;
+}
+
+.ph-tonight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+}
+
+.ph-phase-list {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 18px 0 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.ph-phase {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg-dim);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color .3s var(--ease);
+}
+
+.ph-phase .ph-moon {
+  --size: 30px;
+  opacity: .55;
+  transition: opacity .3s var(--ease);
+}
+
+.ph-phase .ph-moon-glow {
+  display: none;
+}
+
+.ph-phase-name {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+.ph-phase:hover,
+.ph-phase[aria-current] {
+  color: var(--fg);
+}
+
+.ph-phase:hover .ph-moon,
+.ph-phase[aria-current] .ph-moon {
+  opacity: 1;
+}
+
+/* Green marks where you are, as it does on the dial's scale. */
+.ph-phase[aria-current] .ph-phase-name {
+  color: var(--green);
+}
+
+.ph-phase:focus-visible {
+  outline: 1px solid var(--green);
+  outline-offset: 6px;
+}
+
+/* The photograph ---------------------------------------------------------- */
+
+/* A band, not a screen: wide, and melting into the night above and below. The
+   hero's image and its blueprint reading, moved here whole. Its pictures load
+   when it is near (the is-near class, set from Philosophy.jsx), because the two
+   background layers would otherwise be fetched on the first paint. */
+.ph-view {
+  position: relative;
+  z-index: 1;
+  height: clamp(300px, 56vw, 760px);
+  overflow: hidden;
+  background: rgb(var(--ph-night-rgb));
+}
+
+.ph-view-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 66%;
+  opacity: .8;
+  filter: brightness(1.5) contrast(1.1) saturate(1.14);
+}
+
+.ph-view-bloom {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center 66%;
+  mix-blend-mode: screen;
+  opacity: .45;
+  filter: brightness(1.6) contrast(1.5) saturate(1.3) blur(7px);
+}
+
+.ph-view.is-near .ph-view-bloom,
+.ph-view.is-near .ph-bp-edges {
+  background-image: url('../../assets/philosophy/hero-ridgeline.webp');
+}
+
+.ph-view-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg,
+    rgb(var(--ph-night-rgb)) 0%,
+    rgba(var(--ph-night-rgb), 0) 26%,
+    rgba(var(--ph-night-rgb), 0) 70%,
+    rgb(var(--ph-night-rgb)) 100%);
 }
 
 /* Blueprint torch ---------------------------------------------------------- */
@@ -230,7 +365,7 @@
 .ph-statement {
   position: relative;
   z-index: 1;
-  background: rgba(var(--bg-rgb), .52);
+  background: rgba(var(--ph-night-rgb), .5);
   padding-block: var(--section-y);
 }
 
@@ -270,7 +405,7 @@
   position: relative;
   z-index: 1;
   height: 320vh;
-  background: linear-gradient(180deg, rgba(26, 26, 26, .72) 0%, rgba(33, 33, 33, .78) 50%, rgba(26, 26, 26, .72) 100%);
+  background: linear-gradient(180deg, rgba(var(--ph-night-rgb), .74) 0%, rgba(12, 16, 28, .8) 50%, rgba(var(--ph-night-rgb), .74) 100%);
 }
 
 .ph-dial-stage {
@@ -443,6 +578,77 @@
   line-height: 1;
 }
 
+/* The moon, at any size (--size). In flow by default: the strip's moons and
+   tonight's. The page's own moon is the fixed one below. */
+.ph-moon {
+  --size: 64px;
+  position: relative;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  pointer-events: none;
+}
+
+/* The page's moon: fixed, above the sections and under the nav, right-aligned
+   with the dial's copy column and clear of the numeral the particles draw. */
+.ph-moon--page {
+  --size: var(--moon-size);
+  position: fixed;
+  z-index: 3;
+  right: var(--moon-right);
+  top: var(--moon-top);
+  transition: opacity .6s var(--ease);
+}
+
+.ph-moon--page.is-away {
+  opacity: 0;
+}
+
+.ph-moon--tiny {
+  --size: 16px;
+}
+
+/* The rendered moon (Moon.jsx, moonRender.js). It arrives after the page has
+   loaded, so it fades in once, the first time it is drawn. */
+.ph-moon-canvas {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity .8s var(--ease);
+}
+
+.ph-moon.is-drawn .ph-moon-canvas {
+  opacity: 1;
+}
+
+/* Light round the moon, stronger the fuller it is (--lit is set with the phase). */
+.ph-moon-glow {
+  position: absolute;
+  inset: -55%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(var(--fg-rgb), .13) 0%, rgba(var(--blue-rgb), .05) 46%, rgba(var(--blue-rgb), 0) 100%);
+  opacity: 0;
+  transition: opacity .8s var(--ease);
+}
+
+.ph-moon.is-drawn .ph-moon-glow {
+  opacity: calc(.18 + .82 * var(--lit, 0));
+}
+
+/* Tonight's moon waits for tonight to be worked out. */
+.ph-tonight:not(.is-known) .ph-moon {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-moon-canvas,
+  .ph-moon-glow {
+    transition: none;
+  }
+}
+
 .ph-dial-ui {
   position: absolute;
   inset: 0;
@@ -571,7 +777,7 @@
 .ph-practice {
   position: relative;
   z-index: 1;
-  background: var(--bg);
+  background: rgb(var(--ph-night-rgb));
   padding-block: clamp(72px, 8vw, 120px);
   overflow: hidden;
 }
@@ -586,7 +792,7 @@
 .ph-practice-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(var(--bg-rgb), .82) 0%, rgba(var(--bg-rgb), .5) 42%, rgba(var(--bg-rgb), .74) 100%);
+  background: linear-gradient(180deg, rgba(var(--ph-night-rgb), .82) 0%, rgba(var(--ph-night-rgb), .5) 42%, rgba(var(--ph-night-rgb), .74) 100%);
 }
 
 .ph-practice-blur {
@@ -674,10 +880,48 @@
     transform: none;
     width: auto;
     padding: 28px var(--pad-x) 0;
-    background: linear-gradient(180deg, rgba(26, 26, 26, 0) 0%, rgba(26, 26, 26, .88) 22%, rgba(26, 26, 26, .95) 100%);
+    background: linear-gradient(180deg, rgba(var(--ph-night-rgb), 0) 0%, rgba(var(--ph-night-rgb), .88) 22%, rgba(var(--ph-night-rgb), .95) 100%);
   }
 
   .ph-lens {
     display: none;
+  }
+
+  /* Small, under the nav at the right. The nav is a full 88px tall until it
+     tightens on phones (below). */
+  .ph {
+    --moon-size: 40px;
+    --moon-right: var(--pad-x);
+    --moon-top: 92px;
+  }
+
+  /* Eight phases do not fit across a phone: a row that scrolls sideways. */
+  .ph-phase-list {
+    display: flex;
+    gap: 22px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    margin-inline: calc(var(--pad-x) * -1);
+    padding-inline: var(--pad-x);
+    scrollbar-width: none;
+    scroll-padding-inline: var(--pad-x);
+    /* Room for the focus ring: a scroller clips everything outside it. */
+    padding-bottom: 8px;
+  }
+
+  .ph-phase-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ph-phase-list li {
+    flex: none;
+    min-width: 84px;
+    scroll-snap-align: start;
+  }
+}
+
+@media (max-width: 480px) {
+  .ph {
+    --moon-top: 68px;
   }
 }
