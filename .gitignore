@@ -39,3 +39,9 @@ src/*.MOV
 src/Dashain Tihar Popup.html
 design-handover/*.zip
 src/assets/about/green hue.svg
+
+# Local render / audit output
+/blackhole*.png
+/hero*.png
+*.report.html
+*.report.json

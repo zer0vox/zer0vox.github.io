@@ -22,8 +22,7 @@ import height512 from '../../assets/philosophy/moon/ldem-height-512.webp'
 // decoded off the main thread.
 //
 // Without WebGL (switched off, or a blocklisted GPU) there is no moon to draw:
-// three.js is not even fetched, the moons stay hidden, and the strip still
-// reads as eight names. The promise resolves to null then, and never rejects.
+// three.js is not even fetched and the moon stays hidden. The promise resolves to null then, and never rejects.
 
 let engine = null
 
@@ -83,8 +82,8 @@ function loadEngine() {
 
 // ---------------------------------------------------------------------------
 // Drawing. The page's moon turns with the scroll, so it draws in the next
-// animation frame. The rest (the strip, tonight's) are drawn once, one per idle
-// moment, so a slow phone never meets them all in one long task.
+// animation frame. A moon given a fixed phase (its first draw) waits for an idle
+// moment instead, so it never lands in one long task on a slow phone.
 
 const urgent = new Set()
 const backlog = new Set()
@@ -190,7 +189,7 @@ export default function Moon({ phase = 0, className, ref }) {
 
   useImperativeHandle(ref, () => ({ setPhase: (next) => painter.setPhase(next, true) }), [painter])
 
-  // A phase passed as a prop (the strip's moons, tonight's) draws once.
+  // A phase passed as a prop draws once, on the first idle moment.
   useEffect(() => {
     painter.setPhase(phase, false)
   }, [painter, phase])

@@ -5,9 +5,11 @@ import { buildTrophyObject } from './trophy.js'
 
 // GLB loading for the Experience section's chapter models.
 //
-// The four files in public/models/ are meshopt-compressed and carry WebP
-// textures (see MODELS.md for the pipeline that produced them, and for how to
-// re-run it on a replacement). Meshopt rather than Draco on purpose: its
+// The three GLBs in public/models/ (the board, the radio and the MandaapX
+// mark) are meshopt-compressed and carry WebP textures (see MODELS.md for the
+// pipeline that produced them, and for how to re-run it on a replacement).
+// The fourth chapter's object, the DAAI trophy, has no file: it is built in
+// code, see buildModel() at the end of this file. Meshopt rather than Draco on purpose: its
 // decoder is an ES module inside the `three` package, so Vite bundles it and
 // there is nothing to copy into public/ and keep in sync with the three
 // version. Draco's decoder is a wasm pair that would have to be served
@@ -84,8 +86,8 @@ export function loadModel(src) {
       .loadAsync(src)
       .then((gltf) => prepare(gltf.scene))
       .catch((error) => {
-        // A missing or corrupt model must not take the section down with it —
-        // the chapter falls back to the abstract node, which is a real look.
+        // A missing or corrupt model must not take the section down with it:
+        // the chapter just shows no object, with its card and the backdrop.
         console.warn(`[experience] could not load ${src}`, error)
         cache.delete(key)
         return null

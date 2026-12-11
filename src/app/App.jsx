@@ -133,10 +133,11 @@ export default function App() {
 
   return (
     // A `null` fallback meant a split route that had not been warmed yet — a
-    // cold visit straight to /about, or a click before the idle prefetch has
-    // run — left the viewport empty for as long as the chunk took. The loader
-    // carries its own entry delay, so on the common path (chunk already in the
-    // module cache) it still resolves without ever painting.
+    // cold visit straight to /about, or a click before the link-intent prefetch
+    // has warmed the chunk — left the viewport empty for as long as the chunk
+    // took. The loader carries its own entry delay, so on the common path
+    // (chunk already in the module cache) it still resolves without ever
+    // painting.
     <>
       <Suspense fallback={<LiquidLoader label={ROUTE_NAMES[pathname] ?? 'Loading'} />}>
         <Routes>

@@ -21,12 +21,12 @@
 //   express      simple-icons 16.40.0, express (Express), CC0-1.0
 //   nodedotjs    simple-icons 16.40.0, nodedotjs (Node.js), CC0-1.0
 //   proteus      simple-icons 16.40.0, proteus (Proteus), CC0-1.0
-//   salesforce   @iconify-json/devicon-plain 1.2.80, devicon-plain:salesforce (Devicon Plain by konpa)
+//   salesforce   @iconify-json/devicon-plain 1.2.81, devicon-plain:salesforce (Devicon Plain by konpa)
 //                MIT, https://github.com/devicons/devicon/blob/master/LICENSE
-//   photoshop    @iconify-json/devicon-plain 1.2.80, devicon-plain:photoshop (Devicon Plain by konpa)
+//   photoshop    @iconify-json/devicon-plain 1.2.81, devicon-plain:photoshop (Devicon Plain by konpa)
 //                MIT, https://github.com/devicons/devicon/blob/master/LICENSE
 //                scaled to 0.84 of its square for optical balance
-//   illustrator  @iconify-json/devicon-plain 1.2.80, devicon-plain:illustrator (Devicon Plain by konpa)
+//   illustrator  @iconify-json/devicon-plain 1.2.81, devicon-plain:illustrator (Devicon Plain by konpa)
 //                MIT, https://github.com/devicons/devicon/blob/master/LICENSE
 //                scaled to 0.84 of its square for optical balance
 

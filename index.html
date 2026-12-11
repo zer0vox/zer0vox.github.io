@@ -69,10 +69,10 @@
          to the app's markup. -->
     <link rel="preload" href="/fonts/Zodiak-Variable.woff2" as="font" type="font/woff2" crossorigin />
 
-    <title>greenhueblues — mindful systems for a conscious world</title>
+    <title>greenhueblues | mindful systems for a conscious world</title>
     <meta
       name="description"
-      content="greenhueblues — building mindful systems for a conscious world. The personal creative practice of Sumip Chaudhary, based in Kathmandu, working globally. Shaping enlightened design with purposeful vision."
+      content="greenhueblues: building mindful systems for a conscious world. The personal creative practice of Sumip Chaudhary, based in Kathmandu, working globally. Shaping enlightened design with purposeful vision."
     />
     <link rel="canonical" href="https://greenhueblues.me/" />
 
@@ -81,7 +81,7 @@
          site is actually deployed to — public/CNAME says greenhueblues.me. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="greenhueblues" />
-    <meta property="og:title" content="greenhueblues — mindful systems for a conscious world" />
+    <meta property="og:title" content="greenhueblues | mindful systems for a conscious world" />
     <meta
       property="og:description"
       content="A personal creative practice based in Kathmandu, working globally. Shaping enlightened design with purposeful vision."
@@ -98,7 +98,7 @@
          square 1080x1080 mark, and the large-image card crops to 1.91:1, which
          would slice the top and bottom off it. -->
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="greenhueblues — mindful systems for a conscious world" />
+    <meta name="twitter:title" content="greenhueblues | mindful systems for a conscious world" />
     <meta
       name="twitter:description"
       content="A personal creative practice based in Kathmandu, working globally. Shaping enlightened design with purposeful vision."
@@ -147,8 +147,8 @@
       }
 
       /* The bloom the metal sits in. The one place the site's accent appears in the
-         loader — the blob's own colours are the chrome palette, and a periwinkle halo
-         is what ties it back to the rest of the page. */
+         loader — the blob's own colours are the chrome palette, and a sea-blue halo
+         is what ties it back to the rest of the page. --blue-rgb, written out. */
       .boot-halo {
         position: relative;
         display: block;
@@ -159,7 +159,7 @@
         position: absolute;
         inset: -58%;
         border-radius: 50%;
-        background: radial-gradient(closest-side, rgba(168, 199, 255, .22) 0%, rgba(168, 199, 255, .07) 48%, transparent 76%);
+        background: radial-gradient(closest-side, rgba(95, 168, 224, .22) 0%, rgba(95, 168, 224, .07) 48%, transparent 76%);
         filter: blur(12px);
         animation: boot-halo 3.82s ease-in-out infinite alternate;
       }
@@ -191,7 +191,7 @@
         /* The body of the metal. What makes a shape read as chrome rather than as a
            coloured ball is this ramp: bright sky along the top, a hard dark horizon
            through the middle, a second bounce of light off the ground below it.
-           Weighted dark, like the contact band, so the specular layers above still
+           Weighted dark, so the specular layers above still
            have unlit surface to sit on. */
         background: linear-gradient(176deg,
           #dbe6ff 14.8%,
@@ -226,9 +226,9 @@
       .boot-flow {
         opacity: .44;
         filter: blur(24px);
-        background: radial-gradient(36% 44% at 34% 30%, rgba(122, 58, 224, .72) 0%, transparent 62%),
-          radial-gradient(30% 38% at 72% 62%, rgba(0, 188, 196, .58) 0%, transparent 64%),
-          radial-gradient(28% 34% at 46% 86%, rgba(255, 88, 220, .5) 0%, transparent 62%);
+        background: radial-gradient(36% 44% at 34% 30%, rgba(30, 110, 210, .72) 0%, transparent 62%),
+          radial-gradient(30% 38% at 72% 62%, rgba(40, 170, 150, .58) 0%, transparent 64%),
+          radial-gradient(28% 34% at 46% 86%, rgba(110, 190, 110, .5) 0%, transparent 62%);
         animation: boot-turn 16.18s linear infinite;
       }
 
@@ -238,8 +238,8 @@
       .boot-ribbon {
         opacity: .42;
         filter: blur(14px);
-        background: radial-gradient(46% 18% at 44% 40%, rgba(255, 110, 230, .66) 0%, rgba(150, 90, 255, .26) 48%, transparent 74%),
-          radial-gradient(38% 15% at 66% 66%, rgba(110, 230, 255, .5) 0%, transparent 72%);
+        background: radial-gradient(46% 18% at 44% 40%, rgba(90, 170, 255, .66) 0%, rgba(40, 110, 220, .26) 48%, transparent 74%),
+          radial-gradient(38% 15% at 66% 66%, rgba(130, 220, 160, .5) 0%, transparent 72%);
         animation: boot-turn 10s linear infinite reverse;
       }
 
@@ -253,16 +253,16 @@
         filter: blur(3.5px);
         background: linear-gradient(102deg,
           transparent 44%,
-          rgba(120, 80, 220, .32) 46.5%,
-          rgba(214, 150, 255, .55) 48.4%,
-          rgba(255, 252, 255, .95) 49.7%,
-          rgba(255, 252, 255, .95) 50.5%,
-          rgba(150, 210, 255, .55) 51.8%,
-          rgba(60, 190, 210, .28) 53.8%,
+          rgba(40, 110, 220, .32) 46.5%,
+          rgba(110, 190, 255, .55) 48.4%,
+          rgba(246, 250, 252, .95) 49.7%,
+          rgba(246, 250, 252, .95) 50.5%,
+          rgba(150, 225, 190, .55) 51.8%,
+          rgba(60, 170, 130, .28) 53.8%,
           transparent 56.5%,
           transparent 68%,
-          rgba(150, 235, 244, .38) 72%,
-          rgba(228, 255, 252, .46) 73.4%,
+          rgba(150, 225, 190, .38) 72%,
+          rgba(225, 250, 230, .46) 73.4%,
           transparent 77%);
         animation: boot-sheen 3.82s ease-in-out infinite alternate;
       }
@@ -277,18 +277,20 @@
         font-weight: 700;
         letter-spacing: -0.025em;
         line-height: 1;
-        color: rgba(255, 255, 255, .7);
+        /* --fg-mute: the ivory --fg-rgb at .7. */
+        color: rgba(236, 235, 230, .7);
       }
 
       /* And what it is loading. The site's mono meta voice, so the loader reads from
          the same script as every other label on the page. */
       .boot-caption {
         margin-top: 11px;
-        font-family: "Fragment Mono", ui-monospace, monospace;
+        font-family: "Fragment Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
         font-size: 11px;
         letter-spacing: .16em;
         text-transform: uppercase;
-        color: rgba(255, 255, 255, .5);
+        /* --fg-dim: the ivory --fg-rgb at .52. */
+        color: rgba(236, 235, 230, .52);
       }
 
       /* The outline travels by turning: .boot-blob rotates once every 10s and the
@@ -321,9 +323,8 @@
         to { opacity: 1; transform: scale(1.06); }
       }
 
-      /* The material, not the motion — the rule the contact band follows too. A
-         loader still has to say the page is alive, so unlike the band this one keeps
-         a breath: opacity only, on the halo, moving nothing. */
+      /* The material, not the motion. A loader still has to say the page is alive,
+         so this one keeps a breath: opacity only, on the halo, moving nothing. */
       @media (prefers-reduced-motion: reduce) {
         .boot-blob,
         .boot-metal,

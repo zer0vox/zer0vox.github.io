@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { SiteNav, SiteFooter } from '../shell/SiteChrome'
 import AboutHero from './AboutHero'
 import ExperienceTimeline from './ExperienceTimeline'
-import ContactCta from '../../shared/ui/ContactCta.jsx'
 import PortraitSlab from './PortraitSlab.jsx'
 import { STACK_MARKS as marks } from './stackMarks.js'
 import './About.css'
@@ -12,8 +11,9 @@ import './About.css'
 // Three.js/GLTF "logo story" scroll-section for the MandaapX building model
 // (new dependency, separate brand, deferred on purpose). The mountain hero
 // is real (see the note in AboutHero.jsx for what's placeholder vs. ported),
-// and Meet the man, the Stack marquee, and contact are ported close to
-// verbatim, restyled onto this site's own tokens.
+// and Meet the man and the Stack marquee are ported close to verbatim,
+// restyled onto this site's own tokens. The page has no contact band of its
+// own: Home's finale (/#contact) is the one contact section.
 
 // The stack as the logo row from the source design. The marks are generated
 // into stackMarks.js from icon packages (scripts/generate-stack-marks.mjs; the
@@ -134,8 +134,6 @@ export default function About() {
       </section>
 
       <ExperienceTimeline />
-
-      <ContactCta />
 
       </main>
       <SiteFooter />

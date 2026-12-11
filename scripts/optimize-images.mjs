@@ -59,19 +59,16 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 // denoise:   nlmeans strength. Only for files whose "grain" is Floyd-Steinberg
 //            dither speckle from a 256-colour palette quantisation, not real
 //            texture. That speckle is per-pixel noise, so it defeats the
-//            encoder completely — vision.png would not go below 600 kB with it
-//            and lands at 196 kB without. Removing it moves the file back
+//            encoder completely (a 256-colour dithered PNG once would not go below
+//            600 kB with it and landed at 196 kB without). Removing it moves the file back
 //            toward the photograph it was before someone saved it as pal8.
 //            Do NOT use on images whose fine detail is the content.
 const TARGETS = [
-  // About hero — four stacked full-bleed layers, painted at `150% auto`.
+  // About hero: the photograph, painted at `max(150%, 180vh) auto`. The
+  // alpenglow layer over it is cut from the master by
+  // scripts/build-hero-layers.mjs, and the sky mask and night sky are SVG
+  // generated in src/features/about/heroSky.js, so none of those are here.
   { src: 'src/assets/about/mountain-photo.jpg', width: 2560, quality: 76 },
-  { src: 'src/assets/about/mountain-ridge.png', width: 1600, quality: 82, alpha: true },
-  // A glow layer: smooth by definition, so the speckle in it is all dither.
-  { src: 'src/assets/about/mountain-glow.png',  width: 1600, quality: 78, alpha: true, denoise: 8 },
-  // A soft luminance mask; banding here shows up as a hard edge in the sky,
-  // so it keeps its resolution and a high quality number.
-  { src: 'src/assets/about/sky-mask.png',       width: 1600, quality: 92, alpha: true },
   // Meet the man — the portrait. 840 is 2x the 420px frame it is displayed in.
   // The conversion lives here rather than in CSS so the asset is genuinely
   // black and white: a filter: grayscale(1) still ships every colour byte, and
@@ -87,24 +84,12 @@ const TARGETS = [
 
   // Philosophy.
   { src: 'src/assets/philosophy/hero-ridgeline.jpg', width: 2560, quality: 74 },
-  // Rendered through `filter: grayscale(1)` (Philosophy.css:562).
+  // Rendered through `filter: grayscale(1)` (Philosophy.css).
   { src: 'src/assets/philosophy/mark-band.jpg',      width: 2200, quality: 76, grayscale: true },
-  // Despite the .png name this file is already a JPEG. It sits at opacity .34
-  // under a saturate/contrast/brightness stack, so it can go much smaller.
-  { src: 'src/assets/philosophy/ambient-grain.png',  width: 1000, quality: 66 },
   { src: 'src/assets/philosophy/practice.jpg',       width: 646,  quality: 82 },
   { src: 'src/assets/philosophy/greenhueblues-mark.png', width: 307, quality: 90, alpha: true },
 
-  // Home panel backgrounds — each sits under a ~.4 black scrim.
-  // vision/dna were saved as 256-colour dithered PNGs; see `denoise` above.
-  { src: 'src/assets/vision.png',    width: 1920, quality: 74, denoise: 14 },
-  { src: 'src/assets/dna.png',       width: 1920, quality: 76 },
-  // A near-black concrete stairwell: almost all of it is one long smooth
-  // falloff, which is where WebP bands. Quality is high for that reason and
-  // costs little — the image has hardly any detail to spend bits on. Square,
-  // so `cover` has vertical headroom on a portrait phone as well as the
-  // horizontal headroom the 16:9 masters give it on a desktop.
-  { src: 'src/assets/logic-spiral.jpg', width: 1920, quality: 82 },
+  // The menu drawer's Contact picture.
   { src: 'src/assets/limitless.JPG', width: 1920, quality: 78 },
 ]
 

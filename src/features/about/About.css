@@ -23,9 +23,10 @@
   z-index: 0;
   background: var(--bg);
   overflow: hidden;
-  /* Read by every layer in AboutHero.jsx (photo, ridge, glow and the sky-mask).
-     They are one 4:3 frame cut four ways, so they must share these to the
-     pixel -- change them here, never on an individual layer.
+  /* Read by every layer in AboutHero.jsx that is cut from the 4:3 frame: the
+     photo, the alpenglow, the night's sky mask and sky, and the stars. They
+     must share these to the pixel -- change them here, never on an individual
+     layer.
 
      The size was `150% auto`: 1.5x the CONTAINER WIDTH, height following the
      4:3 frame. On a landscape window that comfortably overshoots the screen, but
@@ -38,11 +39,12 @@
      keeps the authored 150% exactly and the desktop composition does not move. */
   --hero-bg-pos: 26% -24vw;
   --hero-bg-size: max(150%, 180vh) auto;
-  /* Held back until AboutHero has all four layers (see the `data-hero-ready`
-     note there). They are half a megabyte of photograph and they arrive
-     independently; painting the frame before the last one lands shows a ridge
-     with no mountain behind it. Long enough to be a dissolve rather than a
-     switch, so it lands underneath the loader's own fade rather than after it. */
+  /* Held back until AboutHero has both rasters, the photo and the alpenglow
+     (see the `data-hero-ready` note there). They arrive independently;
+     painting the frame before the last one lands shows lit summits with no
+     mountain behind them, or a photo that brightens when its glow arrives.
+     Long enough to be a dissolve rather than a switch, so it lands underneath
+     the loader's own fade rather than after it. */
   opacity: 0;
   transition: opacity .8s var(--ease);
 }
@@ -175,6 +177,17 @@
   flex-wrap: wrap;
   white-space: normal;
   max-width: calc(100vw - 2rem);
+}
+
+/* Short landscape windows (a phone on its side, or any short, wide frame): the
+   frame is sized by the width there, so the lit peaks stand in the lower half
+   of the screen and rise further as the frame drifts up, straight through the
+   bottom-anchored line above. Up in the clear sky, under the nav, it stays off
+   them for the whole scroll. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .hero-appear {
+    top: 36vh;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -524,21 +537,9 @@
   transform: translateX(-50%) translateY(0);
 }
 
-/* Hover is the only thing that ever identified a tool in this marquee, so on a
-   touch device the whole section was a row of unlabelled logos. With no hover to
-   wait for, show the names outright -- the reveal is the affordance, and without
-   a pointer there is nothing to reveal them with.
-
-   Phones are the exception: the track's gap shrinks with the viewport while the
-   names do not, so at these widths neighbouring labels run into each other
-   ("PROTEUSSALESFORCE"). Below the breakpoint the row is marks only. */
-@media (hover: none) and (min-width: 701px) {
-  .stack-name {
-    opacity: .85;
-    transform: translateX(-50%) translateY(0);
-  }
-}
-
+/* On touch screens from 701px up the names are always shown instead: see the
+   (hover: none) block at the end of this section. Below 700px the track's gap
+   shrinks with the viewport while the names do not, so the row is marks only. */
 @media (max-width: 700px) {
   /* display, not opacity — a tap on a touch device still fires :hover, and the
      label it would reveal is the one that collides. */
@@ -580,6 +581,34 @@
   .stack-item:hover .stack-name { transform: translateX(-50%); }
 }
 
+/* Hover is the only thing that ever identified a tool in this marquee, so on a
+   touch device the whole section was a row of unlabelled logos. With no hover to
+   wait for, show the names outright -- the reveal is the affordance, and without
+   a pointer there is nothing to reveal them with.
+
+   Shown outright, a name goes back into the flow under its mark. Hung free and
+   centred, it was only as far from its neighbours as the marks are, and the
+   track's gap is sized for 26px marks, not for 70 to 90px words: on a tablet
+   or a phone on its side the longer ones ran together ("ETHEREUMREMIX IDE").
+   In the flow each item is as wide as its name, so the gap falls between the
+   names whatever they say. Nothing is revealed here, so there is no reflow to
+   avoid. Last in the section so it also beats the hover and reduced-motion
+   transforms above. */
+@media (hover: none) and (min-width: 701px) {
+  .stack-item {
+    flex-direction: column;
+    gap: 9px;
+    height: auto;
+  }
+
+  .stack-name,
+  .stack-item:hover .stack-name {
+    position: static;
+    opacity: .85;
+    transform: none;
+  }
+}
+
 /* Experience — a scroll-scrubbed 3D timeline. -------------------------------
 
    The stage is sticky inside a tall track, the same arrangement as the
@@ -589,8 +618,10 @@
    the scene happens to be doing behind it.
 
    Breakpoint note: 900px is shared with ExperienceScene.jsx, which aims the
-   camera off-centre above it and centres the helix below it. Move one, move
-   the other, or the card will start sitting on top of the lit node. */
+   camera off-centre above it and centres the helix below it. So is the short
+   landscape query, `(orientation: landscape) and (max-height: 500px)`, which
+   overrides both and aims the camera off-centre and low. Move one, move the
+   other, or the card will start sitting on top of the model. */
 
 .xp {
   position: relative;
@@ -643,11 +674,13 @@
   inset: 0;
   z-index: 2;
   display: grid;
-  /* body / model credit. The second row collapses to nothing on the chapters
-     whose model needs no attribution, and on the one with no model. */
+  /* body / model credit. The credits are positioned out of the grid (below),
+     so the second row is always empty; it is kept, with its gap, so the body
+     keeps the height it has always had and the copy does not move. */
   grid-template-rows: 1fr auto;
   gap: clamp(16px, 2.4vh, 28px);
-  padding-block: clamp(22px, 4.4vh, 54px);
+  --xp-pad-y: clamp(22px, 4.4vh, 54px);
+  padding-block: var(--xp-pad-y);
   /* The canvas is decorative; only the controls take the pointer. */
   pointer-events: none;
 }
@@ -656,19 +689,46 @@
   pointer-events: auto;
 }
 
-/* Model attribution, under the object it credits on the left of the stage.
-   This is a licence obligation, not decoration: the radio on the CNAD chapter
-   is CC BY 4.0 and may not be shown without it. See the `credit` field in
-   domain/experience.js. */
-.xp-credit {
-  margin: 0;
-  align-self: end;
+/* Model attribution, with the object it credits. This is a licence
+   obligation, not decoration: the board on the BE chapter and the radio on the
+   CNAD chapter are CC BY 4.0 and may not be shown without it. See the `credit`
+   field in domain/experience.js.
+
+   One per chapter, stacked in a single cell and crossfaded on the card's own
+   timing, so a credit comes and goes with its chapter and never sits under
+   another one's card. Positioned rather than given a grid row, so a chapter
+   gaining or losing a credit never moves the card: on the wide stage they sit
+   in the empty corner under the rail and the model, and in the narrow layout
+   in the strip under the card that the padding and the empty row leave. */
+.xp-credits {
+  position: absolute;
+  left: var(--pad-x);
+  right: var(--pad-x);
+  bottom: var(--xp-pad-y);
+  display: grid;
   max-width: 52ch;
   font-family: var(--mono);
   font-size: 11px;
   line-height: 1.5;
   letter-spacing: .02em;
   color: rgba(var(--fg-rgb), .55);
+}
+
+.xp-credit {
+  grid-area: 1 / 1;
+  align-self: end;
+  margin: 0;
+  opacity: 0;
+  /* visibility follows the fade out, so a hidden credit's links leave the tab
+     order and the accessibility tree once it has gone. */
+  visibility: hidden;
+  transition: opacity .45s var(--ease), visibility 0s linear .45s;
+}
+
+.xp-credit.is-on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .45s var(--ease);
 }
 
 .xp-credit a {
@@ -928,11 +988,117 @@
   .xp-card-notes {
     max-width: none;
   }
+
+  /* Under the card, in the strip its padding and the empty grid row leave:
+     57px on a 390x844 phone, where this sits 10px off the bottom, and 45px on a
+     667px-tall one, where it sinks to 6px so a two-line credit still clears the
+     card's last row. A shade tighter leading for the same reason. */
+  .xp-credits {
+    bottom: max(6px, calc(var(--xp-pad-y) - 27px));
+    line-height: 1.4;
+  }
 }
 
 @media (max-width: 560px) {
   .xp-card-notes li:nth-child(n + 3) {
     display: none;
+  }
+}
+
+/* Short landscape: rail, model and card side by side again. ---------------
+
+   A phone on its side is under 900px wide, so it got the narrow layout: the
+   rail pinned to the top of the stage, under the 88px nav, and the card
+   filling the band below it, with the model aimed into that same band and
+   drawn over the copy. Above 900px the wide layout centred the card on a
+   stage this short and ran its heading up under the nav. There is no height
+   to spare here, but there is width, so this reads like the wide stage: the
+   rail on the left, the model beside it (ExperienceScene.jsx aims it there,
+   below the nav), the card on the right, and all of it starting under the
+   nav. The notes are left out: with them the longer cards are taller than the
+   screen. The lead still carries each chapter, and every note stays in the
+   outline for screen readers. After the 900px block, which it overrides. */
+@media (orientation: landscape) and (max-height: 500px) {
+  /* The loader waits where the model will appear, left of the card and under
+     the nav, rather than centred under the card's copy. */
+  .xp-stage .ghb-loader--inline {
+    inset: 88px 54% 0 0;
+  }
+
+  .xp-veil {
+    background:
+      radial-gradient(56% 72% at 76% 60%, rgba(var(--bg-rgb), .8) 0%, rgba(var(--bg-rgb), 0) 100%),
+      linear-gradient(180deg, var(--bg) 0%, rgba(var(--bg-rgb), 0) 18%, rgba(var(--bg-rgb), 0) 86%, var(--bg) 100%);
+  }
+
+  .xp-ui {
+    --xp-pad-y: 14px;
+    /* The nav's full height; it does not tighten at these widths. */
+    padding-top: 88px;
+  }
+
+  .xp-body {
+    grid-template-columns: max-content minmax(0, 1fr) minmax(0, 54%);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: center;
+    gap: 20px;
+  }
+
+  .xp-rail {
+    flex-direction: column;
+    gap: 2px;
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .xp-rail-btn {
+    padding: 7px 10px 7px 0;
+    gap: 12px;
+  }
+
+  .xp-rail-year {
+    transform: translateX(-4px);
+  }
+
+  .xp-cards {
+    grid-column: 3;
+    min-height: 0;
+    align-self: stretch;
+  }
+
+  .xp-card {
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .xp-card-role {
+    font-size: clamp(22px, 2.8vw, 28px);
+  }
+
+  .xp-card-org {
+    font-size: 13px;
+  }
+
+  .xp-card-lead {
+    margin-top: 2px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .xp-card-notes {
+    display: none;
+  }
+
+  .xp-card-tools {
+    margin-top: 2px;
+  }
+
+  /* Under the model, as on the wide stage, kept to the model's column. Its
+     bottom is the 14px padding above, which also overrides the narrow offset. */
+  .xp-credits {
+    bottom: var(--xp-pad-y);
+    max-width: min(52ch, 40%);
   }
 }
 

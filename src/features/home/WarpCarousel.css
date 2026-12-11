@@ -13,12 +13,6 @@
   overflow: hidden;
 }
 
-.products-head {
-  max-width: var(--max);
-  margin: 0 auto clamp(8px, 2vw, 24px);
-  padding-inline: var(--pad-x);
-}
-
 .products-title {
   margin: 0;
   font-family: var(--display-font);

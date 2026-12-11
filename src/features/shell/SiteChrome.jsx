@@ -8,8 +8,8 @@ import RevealMenu from './RevealMenu.jsx'
 import { Link } from 'react-router-dom'
 
 // Every route opens on a full-bleed hero, and each names it differently: the
-// home header, the philosophy hero, the about parallax stage.
-const HERO_SELECTOR = '.hero, .ph-hero, .hero-wrap'
+// home header, the philosophy opening photograph, the about parallax stage.
+const HERO_SELECTOR = '.hero, .ph-open, .hero-wrap'
 
 // The nav sits transparent over the hero and turns to glass once the hero has
 // scrolled out from under it. Measured off the live hero rather than a magic

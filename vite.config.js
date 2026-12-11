@@ -13,21 +13,24 @@ const ORIGIN = 'https://greenhueblues.me'
 const ROUTES = [
   {
     path: 'philosophy',
-    title: 'Philosophy — greenhueblues',
+    title: 'Philosophy | greenhueblues',
     description:
-      'How an idea gets from a ridgeline at five in the morning to something you can hold in your hands — the six stages of the greenhueblues practice.'
+      'How an idea gets from a ridgeline at five in the morning to something you can hold in your hands: the six stages of the greenhueblues practice.'
   },
   {
     path: 'about',
-    title: 'About — greenhueblues',
+    title: 'About | greenhueblues',
     description:
-      'Sumip Chaudhary — the practice, the tools and the work behind greenhueblues. Based in Kathmandu, working globally.'
+      'Sumip Chaudhary: the practice, the tools and the work behind greenhueblues. Based in Kathmandu, working globally.'
   }
 ]
 
 // Rewrites the <head> of a built index.html for one route. Deliberately narrow
 // string replacements rather than an HTML parser: the input is our own
 // index.html, and anything unmatched simply leaves the home value in place.
+// Every pattern takes \s+ between attributes because index.html wraps the
+// longer tags over several lines; a literal space silently left the home
+// page's og:description and twitter:description on both routes.
 function pageFor(html, route) {
   const url = `${ORIGIN}/${route.path}`
   return html
@@ -37,24 +40,24 @@ function pageFor(html, route) {
       `$1${route.description}$2`
     )
     .replace(
-      /(<link rel="canonical" href=")[^"]*(")/,
+      /(<link\s+rel="canonical"\s+href=")[^"]*(")/,
       `$1${url}$2`
     )
-    .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${url}$2`)
+    .replace(/(<meta\s+property="og:url"\s+content=")[^"]*(")/, `$1${url}$2`)
     .replace(
-      /(<meta property="og:title" content=")[^"]*(")/,
+      /(<meta\s+property="og:title"\s+content=")[^"]*(")/,
       `$1${route.title}$2`
     )
     .replace(
-      /(<meta property="og:description" content=")[^"]*(")/,
+      /(<meta\s+property="og:description"\s+content=")[^"]*(")/,
       `$1${route.description}$2`
     )
     .replace(
-      /(<meta name="twitter:title" content=")[^"]*(")/,
+      /(<meta\s+name="twitter:title"\s+content=")[^"]*(")/,
       `$1${route.title}$2`
     )
     .replace(
-      /(<meta name="twitter:description" content=")[^"]*(")/,
+      /(<meta\s+name="twitter:description"\s+content=")[^"]*(")/,
       `$1${route.description}$2`
     )
     // The home hero's poster preloads: these pages never show it.
@@ -202,11 +205,10 @@ export default defineConfig({
             return 'react-vendor'
           }
           if (/node_modules\/gsap\//.test(id)) {
-            // ScrollTrigger is deliberately NOT pinned here. Only the lazy
-            // backdrop and Philosophy import it, and naming it as part of the
-            // shared gsap chunk would drag it back onto the landing page's
-            // critical path — undoing the split it was moved out of. Left
-            // unassigned, it rides along with whichever lazy chunk pulls it.
+            // ScrollTrigger is left out of the 'gsap' vendor chunk. App (the
+            // Lenis sync) and the home scene import it statically, so it
+            // already ships in the entry; excluding it here only keeps it out
+            // of the separately cached 'gsap' chunk.
             if (/ScrollTrigger/.test(id)) return undefined
             return 'gsap'
           }

@@ -8,7 +8,7 @@
 //                                         frame every hero layer shares
 //
 // Output
-//   src/assets/about/hero-alpenglow.png / .webp   1600x1200, no alpha
+//   src/assets/about/hero-alpenglow.webp   1600x1200, no alpha
 //
 // The alpenglow is the photo's own sunlit rock and snow on black: a soft key
 // on luminance and warmth (smoothsteps, never a threshold, so nothing
@@ -79,6 +79,5 @@ for (let y = 0; y < H; y++) {
 }
 
 const img = sharp(out, { raw: { width: W, height: H, channels: 3 } }).blur(0.6)
-await img.clone().png({ compressionLevel: 9 }).toFile(asset('hero-alpenglow.png'))
 const { size } = await img.clone().webp({ quality: 78, effort: 6 }).toFile(asset('hero-alpenglow.webp'))
 console.log('hero-alpenglow.webp', size, 'bytes')

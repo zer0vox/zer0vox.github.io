@@ -6,7 +6,7 @@ import { openContact } from '../../shared/contact/openContact.js'
 // button's underline with it, through --line), so nothing here animates on its
 // own. It is only words: the light around them is the render behind the page.
 // The button opens the contact drawer; the address stays underneath for anyone
-// who would rather write from their own mail. The other pages keep ContactCta.
+// who would rather write from their own mail.
 export default function HomeFinale() {
   return (
     <section className="finale" id="contact" data-scroll-offset="0.45" aria-labelledby="finale-title">

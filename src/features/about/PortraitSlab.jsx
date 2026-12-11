@@ -221,7 +221,7 @@ export default function PortraitSlab() {
                       />
                     </div>
 
-                    <p className="gcard-kind">Builder — Creative Practice · 1/1</p>
+                    <p className="gcard-kind">Builder: Creative Practice · 1/1</p>
 
                     <ul className="gcard-moves">
                       <li>
@@ -237,7 +237,7 @@ export default function PortraitSlab() {
                     </ul>
 
                     <p className="gcard-rules">
-                      Weakness — Meetings ×2 · Resistance — Deadlines −30
+                      Weakness: Meetings ×2 · Resistance: Deadlines −30
                     </p>
 
                     <footer className="gcard-foot">

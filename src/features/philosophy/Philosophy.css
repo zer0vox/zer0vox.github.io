@@ -87,9 +87,8 @@
 
 /* Opening ------------------------------------------------------------------ */
 
-/* The page opens on the night itself: stars, a hair of a new moon at the side,
-   the title, and the eight phases under it. The photograph comes later, as a
-   band (see .ph-view). */
+/* The page opens on the photograph: the night over the valley, full screen,
+   with the title set low over it and the blueprint reading under the cursor. */
 .ph-open {
   position: relative;
   z-index: 1;
@@ -97,16 +96,49 @@
   min-height: 100svh;
   display: flex;
   align-items: flex-end;
+  overflow: hidden;
+  background: rgb(var(--ph-night-rgb));
 }
 
-/* A low glow where the earth meets the sky, so the opening has a horizon. */
-.ph-open::before {
-  content: '';
+.ph-view-photo {
   position: absolute;
-  inset: auto 0 0 0;
-  height: 46%;
-  background: radial-gradient(90% 100% at 50% 100%, rgba(var(--blue-rgb), .11) 0%, rgba(var(--blue-rgb), .03) 46%, rgba(var(--blue-rgb), 0) 74%);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 38% 62%;
+  opacity: .8;
+  filter: brightness(1.5) contrast(1.1) saturate(1.14);
+}
+
+.ph-view-bloom,
+.ph-bp-edges {
+  background-image: url('../../assets/philosophy/hero-ridgeline.webp');
+}
+
+.ph-view-bloom {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: 38% 62%;
+  mix-blend-mode: screen;
+  opacity: .45;
+  filter: brightness(1.6) contrast(1.5) saturate(1.3) blur(7px);
+}
+
+/* Dark enough under the nav to read it, clear through the middle, and deep at
+   the foot so the title holds over the city lights and the page runs on into
+   the night below. */
+.ph-view-scrim {
+  position: absolute;
+  inset: 0;
   pointer-events: none;
+  background: linear-gradient(180deg,
+    rgba(var(--ph-night-rgb), .7) 0%,
+    rgba(var(--ph-night-rgb), 0) 20%,
+    rgba(var(--ph-night-rgb), 0) 46%,
+    rgba(var(--ph-night-rgb), .72) 78%,
+    rgb(var(--ph-night-rgb)) 100%);
 }
 
 .ph-open-copy {
@@ -114,10 +146,9 @@
   max-width: var(--max);
   margin-inline: auto;
   padding-inline: var(--pad-x);
-  padding-bottom: clamp(28px, 5vh, 56px);
+  padding-bottom: clamp(36px, 8vh, 88px);
   width: 100%;
-  display: grid;
-  gap: clamp(36px, 7vh, 80px);
+  pointer-events: none;
 }
 
 .ph-open-title {
@@ -130,138 +161,6 @@
   line-height: 1.05;
   color: var(--mist);
   text-wrap: balance;
-}
-
-/* The eight phases. The moon passes through them as the page is read; each is
-   a button that goes to where it gets there. */
-.ph-phases {
-  display: grid;
-  gap: 18px;
-}
-
-.ph-tonight {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--fg-dim);
-}
-
-.ph-phase-list {
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 8px;
-  margin: 0;
-  padding: 18px 0 0;
-  list-style: none;
-  border-top: 1px solid var(--line);
-}
-
-.ph-phase {
-  display: grid;
-  justify-items: start;
-  gap: 12px;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--fg-dim);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: color .3s var(--ease);
-}
-
-.ph-phase .ph-moon {
-  --size: 30px;
-  opacity: .55;
-  transition: opacity .3s var(--ease);
-}
-
-.ph-phase .ph-moon-glow {
-  display: none;
-}
-
-.ph-phase-name {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  line-height: 1.4;
-}
-
-.ph-phase:hover,
-.ph-phase[aria-current] {
-  color: var(--fg);
-}
-
-.ph-phase:hover .ph-moon,
-.ph-phase[aria-current] .ph-moon {
-  opacity: 1;
-}
-
-/* Green marks where you are, as it does on the dial's scale. */
-.ph-phase[aria-current] .ph-phase-name {
-  color: var(--green);
-}
-
-.ph-phase:focus-visible {
-  outline: 1px solid var(--green);
-  outline-offset: 6px;
-}
-
-/* The photograph ---------------------------------------------------------- */
-
-/* A band, not a screen: wide, and melting into the night above and below. The
-   hero's image and its blueprint reading, moved here whole. Its pictures load
-   when it is near (the is-near class, set from Philosophy.jsx), because the two
-   background layers would otherwise be fetched on the first paint. */
-.ph-view {
-  position: relative;
-  z-index: 1;
-  height: clamp(300px, 56vw, 760px);
-  overflow: hidden;
-  background: rgb(var(--ph-night-rgb));
-}
-
-.ph-view-photo {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 66%;
-  opacity: .8;
-  filter: brightness(1.5) contrast(1.1) saturate(1.14);
-}
-
-.ph-view-bloom {
-  position: absolute;
-  inset: 0;
-  background-size: cover;
-  background-position: center 66%;
-  mix-blend-mode: screen;
-  opacity: .45;
-  filter: brightness(1.6) contrast(1.5) saturate(1.3) blur(7px);
-}
-
-.ph-view.is-near .ph-view-bloom,
-.ph-view.is-near .ph-bp-edges {
-  background-image: url('../../assets/philosophy/hero-ridgeline.webp');
-}
-
-.ph-view-scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg,
-    rgb(var(--ph-night-rgb)) 0%,
-    rgba(var(--ph-night-rgb), 0) 26%,
-    rgba(var(--ph-night-rgb), 0) 70%,
-    rgb(var(--ph-night-rgb)) 100%);
 }
 
 /* Blueprint torch ---------------------------------------------------------- */
@@ -291,7 +190,7 @@
   position: absolute;
   inset: 0;
   background-size: cover;
-  background-position: center 66%;
+  background-position: 38% 62%;
   filter: url(#phBpEdges);
   opacity: .95;
 }
@@ -578,8 +477,8 @@
   line-height: 1;
 }
 
-/* The moon, at any size (--size). In flow by default: the strip's moons and
-   tonight's. The page's own moon is the fixed one below. */
+/* The moon, at any size (--size). In flow by default; the page's own moon is
+   the fixed one below. */
 .ph-moon {
   --size: 64px;
   position: relative;
@@ -602,10 +501,6 @@
 
 .ph-moon--page.is-away {
   opacity: 0;
-}
-
-.ph-moon--tiny {
-  --size: 16px;
 }
 
 /* The rendered moon (Moon.jsx, moonRender.js). It arrives after the page has
@@ -635,11 +530,6 @@
 
 .ph-moon.is-drawn .ph-moon-glow {
   opacity: calc(.18 + .82 * var(--lit, 0));
-}
-
-/* Tonight's moon waits for tonight to be worked out. */
-.ph-tonight:not(.is-known) .ph-moon {
-  visibility: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -893,30 +783,6 @@
     --moon-size: 40px;
     --moon-right: var(--pad-x);
     --moon-top: 92px;
-  }
-
-  /* Eight phases do not fit across a phone: a row that scrolls sideways. */
-  .ph-phase-list {
-    display: flex;
-    gap: 22px;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    margin-inline: calc(var(--pad-x) * -1);
-    padding-inline: var(--pad-x);
-    scrollbar-width: none;
-    scroll-padding-inline: var(--pad-x);
-    /* Room for the focus ring: a scroller clips everything outside it. */
-    padding-bottom: 8px;
-  }
-
-  .ph-phase-list::-webkit-scrollbar {
-    display: none;
-  }
-
-  .ph-phase-list li {
-    flex: none;
-    min-width: 84px;
-    scroll-snap-align: start;
   }
 }
 

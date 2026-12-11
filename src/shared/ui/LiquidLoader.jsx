@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react'
 
-// The site's loading state. The material is the same liquid chrome as the
-// contact band (.cta-chrome in index.css) — near-black surface, a few
-// screen-blended specular pools, the same contrast/saturate grade — poured into
-// a small morphing blob instead of a wide band. Reusing the material rather
-// than inventing a spinner is the point: a loader is the first thing a
+// The site's loading state: a liquid chrome (near-black surface, a few
+// screen-blended specular pools, a contrast/saturate grade) poured into a small
+// morphing blob. Using a material rather than a stock spinner is the point: a loader is the first thing a
 // first-time visitor sees, and it should already be the site.
 //
 // Styles live in index.css under "Liquid chrome loader". The boot phase in

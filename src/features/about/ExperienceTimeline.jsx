@@ -3,8 +3,8 @@ import LiquidLoader from '../../shared/ui/LiquidLoader.jsx'
 import { scrollToOffset } from '../../shared/scroll/lenis.js'
 import { EXPERIENCE } from './domain/experience.js'
 
-// The Experience section: a scroll-scrubbed 3D timeline that sits between the
-// Stack marquee and contact on the About page. The copy lives in
+// The Experience section: a scroll-scrubbed 3D timeline that closes the About
+// page, after the Stack marquee and before the footer. The copy lives in
 // domain/experience.js; the helix lives in ExperienceScene.jsx; this file is
 // the part that reads the scroll, decides which chapter is current, and draws
 // everything a person actually reads.
@@ -145,11 +145,6 @@ function ExperienceStory({ entries }) {
     [last]
   )
 
-  // Attribution for whichever model is currently on the stage. Tied to the
-  // visible chapter rather than listed once in a footer, because that is the
-  // moment it is actually the credit for something on screen.
-  const credit = entries[active]?.model?.credit ?? null
-
   // The stage is waiting if the chapter on it expects an object and that object
   // has not reported in. One condition covers both halves of the wait, which is
   // why the Suspense fallback below can stay null: before the scene's chunk has
@@ -235,22 +230,37 @@ function ExperienceStory({ entries }) {
               </div>
             </div>
 
-            {credit && (
-              <p className="xp-credit">
-                <a href={credit.titleHref} target="_blank" rel="noreferrer noopener">
-                  {credit.title}
-                </a>{' '}
-                by{' '}
-                <a href={credit.authorHref} target="_blank" rel="noreferrer noopener">
-                  {credit.author}
-                </a>
-                , licensed under{' '}
-                <a href={credit.licenseHref} target="_blank" rel="noreferrer noopener">
-                  {credit.license}
-                </a>
-                .
-              </p>
-            )}
+            {/* Attribution for the model on the stage, tied to its chapter
+                rather than listed once in a footer, because that is the moment
+                it is actually the credit for something on screen. One per
+                chapter, crossfading on the same `is-on` as the cards: a single
+                element that swapped its text the instant the chapter flipped
+                put the next model's credit under the previous card while that
+                card and its model were still fading out. The hidden ones are
+                visibility: hidden (About.css), so their links are neither
+                announced nor reachable by Tab. */}
+            <div className="xp-credits">
+              {entries.map((entry, i) => {
+                const credit = entry.model?.credit
+                if (!credit) return null
+                return (
+                  <p className={i === active ? 'xp-credit is-on' : 'xp-credit'} key={entry.id}>
+                    <a href={credit.titleHref} target="_blank" rel="noreferrer noopener">
+                      {credit.title}
+                    </a>{' '}
+                    by{' '}
+                    <a href={credit.authorHref} target="_blank" rel="noreferrer noopener">
+                      {credit.author}
+                    </a>
+                    , licensed under{' '}
+                    <a href={credit.licenseHref} target="_blank" rel="noreferrer noopener">
+                      {credit.license}
+                    </a>
+                    .
+                  </p>
+                )
+              })}
+            </div>
           </div>
         </div>
       </div>

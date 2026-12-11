@@ -53,6 +53,13 @@ const MODEL_NDC_X = -0.429
 // 30% down, the centre of that band.
 const MODEL_NDC_Y_NARROW = 0.4
 
+// And for short landscape windows (a phone on its side), which About.css lays
+// out like the wide stage: rail, model, card, side by side. The 88px nav takes
+// a quarter of a 390px-tall screen, so a model centred on the stage met it.
+// -0.17 is the middle of what is left between the nav and the model credit
+// at 375 to 430px tall, and level with the rail and the card beside it.
+const MODEL_NDC_Y_SHORT = -0.17
+
 // How much of the stage a model may fill, as a fraction of the frame at the
 // model's distance. Two limits rather than one: height alone lets a wide model
 // run off the sides of a narrow window, width alone lets a tall one overrun a
@@ -63,6 +70,11 @@ const MODEL_MAX_W = 0.3
 // model may use more width and less height.
 const MODEL_MAX_H_NARROW = 0.34
 const MODEL_MAX_W_NARROW = 0.62
+// Short landscape gives the card more of the width than the wide stage does
+// (About.css), so the model's column is a little narrower, and it is a little
+// shorter so a tall model (the board) stays clear of its credit underneath.
+const MODEL_MAX_H_SHORT = 0.44
+const MODEL_MAX_W_SHORT = 0.26
 
 // How far, in chapters, a model stays on screen either side of the current
 // one. Exactly 1: a neighbouring chapter reaches zero opacity precisely when
@@ -80,19 +92,29 @@ function pointAt(p, out) {
   return out.set(Math.sin(a) * RADIUS, -p * STEP, Math.cos(a) * RADIUS)
 }
 
-// Wide screens read the card beside the model, narrow ones read it below. The
-// breakpoint is shared with About.css — see the note above `.xp` there.
-const isWide = (state) => state.size.width >= 900
+// Wide screens read the card beside the model, narrow ones read it below, and
+// short landscape windows read it beside the model again, below the nav. The
+// 900px breakpoint and this media query are shared with About.css: see the
+// note above `.xp` there. Short wins over wide, as it does in the CSS, which
+// puts its block after the 900px one. Asked through matchMedia rather than
+// worked out from the canvas size so the two can never disagree about what
+// "landscape" or "500px" means.
+const SHORT_LANDSCAPE = '(orientation: landscape) and (max-height: 500px)'
+const shortQuery = typeof window === 'undefined' ? null : window.matchMedia(SHORT_LANDSCAPE)
 
-// Solve the camera's aim so the world origin lands at MODEL_NDC_Y_NARROW on
-// screen. Derived rather than dialled in, for the same reason MODEL_NDC_X is:
-// the aim needed to put a point at a given screen position depends on where the
-// camera is standing, so a constant that looks right on one phone drifts on the
-// next.
-function narrowLookY(state) {
+function stageLayout(state) {
+  if (shortQuery?.matches) return 'short'
+  return state.size.width >= 900 ? 'wide' : 'narrow'
+}
+
+// Solve the camera's aim so the world origin lands at `ndcY` on screen.
+// Derived rather than dialled in, for the same reason MODEL_NDC_X is: the aim
+// needed to put a point at a given screen position depends on where the camera
+// is standing, so a constant that looks right on one phone drifts on the next.
+function lookYFor(state, ndcY) {
   const camera = state.camera
   const pitchToOrigin = Math.atan2(-camera.position.y, camera.position.z)
-  const pitchOfAxis = pitchToOrigin - MODEL_NDC_Y_NARROW * ((camera.fov * DEG) / 2)
+  const pitchOfAxis = pitchToOrigin - ndcY * ((camera.fov * DEG) / 2)
   return camera.position.y + camera.position.z * Math.tan(pitchOfAxis)
 }
 
@@ -109,7 +131,11 @@ function frameAt(state) {
 // of the stage whatever shape the window is.
 function modelSize(state) {
   const frame = frameAt(state)
-  return isWide(state)
+  const layout = stageLayout(state)
+  if (layout === 'short') {
+    return Math.min(frame.height * MODEL_MAX_H_SHORT, frame.width * MODEL_MAX_W_SHORT)
+  }
+  return layout === 'wide'
     ? Math.min(frame.height * MODEL_MAX_H, frame.width * MODEL_MAX_W)
     : Math.min(frame.height * MODEL_MAX_H_NARROW, frame.width * MODEL_MAX_W_NARROW)
 }
@@ -167,8 +193,8 @@ function ChapterModel({ entry, index, easedRef, onSettled }) {
       if (loaded) setModel(loaded)
       // Reported whether or not it arrived. A chapter whose model failed is
       // never going to produce one, and a spinner left up forever over a
-      // chapter that has already fallen back to its abstract node is worse
-      // than no spinner at all.
+      // chapter that will only ever show its card is worse than no spinner
+      // at all.
       onSettled?.(index)
     })
     return () => {
@@ -279,11 +305,17 @@ function Scene({ entries, easedRef, onModelSettled }) {
     // Wide screens read the card beside the model, narrow ones read it below,
     // so the camera aims off-centre rather than the layout moving the canvas.
     // The aim is solved from the frame so the current chapter holds the same
-    // spot on screen at every window shape — see MODEL_NDC_X.
-    const wide = isWide(state)
-    state.camera.position.set(0, wide ? 0.25 : 0.1, wide ? 5.4 : 6.4)
-    const lookX = wide ? -MODEL_NDC_X * 0.5 * frameAt(state).width : 0
-    state.camera.lookAt(lookTarget.set(lookX, wide ? 0.08 : narrowLookY(state), 0))
+    // spot on screen at every window shape — see MODEL_NDC_X. Short landscape
+    // stands where the wide camera stands and aims the same way across, then
+    // lower, so the model sits under the nav rather than behind it.
+    const layout = stageLayout(state)
+    const beside = layout !== 'narrow'
+    state.camera.position.set(0, beside ? 0.25 : 0.1, beside ? 5.4 : 6.4)
+    const lookX = beside ? -MODEL_NDC_X * 0.5 * frameAt(state).width : 0
+    let lookY = 0.08
+    if (layout === 'short') lookY = lookYFor(state, MODEL_NDC_Y_SHORT)
+    else if (layout === 'narrow') lookY = lookYFor(state, MODEL_NDC_Y_NARROW)
+    state.camera.lookAt(lookTarget.set(lookX, lookY, 0))
   })
 
   return (

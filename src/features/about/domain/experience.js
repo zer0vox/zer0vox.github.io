@@ -20,10 +20,10 @@
 //           in About.jsx it will read as the same thing, but it does not have
 //           to, and several here (VHF, CNS) deliberately do not.
 //   model   optional. Either `src` — a file in public/models/ — or `builder`,
-//           naming a procedural model in models/models.js. Shown on the left of the
-//           stage while this chapter is the current one. Omit it and the
-//           chapter falls back to the abstract helix node, which is a
-//           deliberate look rather than a gap — see the DAAI chapter.
+//           naming a procedural model in models/models.js (the DAAI chapter's
+//           trophy is one). Shown on the left of the stage while this chapter
+//           is the current one. Omit it and the stage shows no object for the
+//           chapter, only the backdrop, and the loader does not wait on it.
 //
 //           rotation  [x, y, z] in DEGREES, applied once to stand the model
 //                     up and face it at the reader. Almost every model needs
@@ -35,8 +35,10 @@
 //                     extent is the one currently pointing up.
 //           scale     multiplies the shared fit, for a model that still reads
 //                     too big or too small once it is standing.
-//           credit    rendered under the stage while this chapter is current.
-//                     Required for anything under an attribution licence.
+//           credit    rendered under the model, fading in and out with this
+//                     chapter's card, so it is only ever on screen beside the
+//                     object it credits. Required for anything under an
+//                     attribution licence.
 
 export const EXPERIENCE = [
   {
@@ -52,9 +54,24 @@ export const EXPERIENCE = [
       'Built the electronics and communication grounding that the rest of this timeline runs on.',
     ],
     tools: ['C', 'C++', 'MATLAB', 'Proteus'],
-    // Measured 8.5 x 1.5 x 11.4 — a board lying face-up. Standing it on its
-    // long edge turns the populated face towards the reader.
-    model: { src: '/models/electronics.glb', rotation: [90, 0, 0], scale: 1 },
+    model: {
+      src: '/models/electronics.glb',
+      // Measured 8.5 x 1.5 x 11.4 — a board lying face-up. Standing it on its
+      // long edge turns the populated face towards the reader.
+      rotation: [90, 0, 0],
+      scale: 1,
+      // CC BY 4.0, like the radio below: the GLB's own asset.extras name the
+      // work, its author and the licence. Same obligation, same display.
+      credit: {
+        title: 'Asus Z170-P Motherboard',
+        titleHref:
+          'https://sketchfab.com/3d-models/asus-z170-p-motherboard-b998596cfc4945a0bc7b016005c39321',
+        author: 'Lassi Kaukonen',
+        authorHref: 'https://sketchfab.com/thesidekick',
+        license: 'CC BY 4.0',
+        licenseHref: 'https://creativecommons.org/licenses/by/4.0/',
+      },
+    },
   },
   {
     id: 'xp-cnad',
@@ -76,7 +93,7 @@ export const EXPERIENCE = [
       // like a mounted rack unit.
       scale: 1,
       // CC BY 4.0 obliges us to name the work, its author and the licence,
-      // each linked. Rendered under the stage whenever this chapter is the
+      // each linked. Rendered under the model whenever this chapter is the
       // current one — do not drop it while the model is still in use.
       credit: {
         title: 'Military Radio',

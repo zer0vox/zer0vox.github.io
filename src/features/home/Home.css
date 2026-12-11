@@ -422,6 +422,38 @@ html:has(.home) {
   }
 }
 
+/* A phone on its side. The screen is too short for the stacked composition:
+   at 11svh the title started under the wordmark, and the disk, centred at
+   half height with its rings reaching about 20svh either side, ran through
+   the lede. The title starts below the bar (22px padding plus the 44px menu
+   button) and is sized to end before the upper ring at about 29svh; the rest
+   sits in the band under the lower ring, with the lede on one line and the
+   gaps tightened so it fits. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .finale-frame {
+    padding: 68px 16px 14px;
+  }
+
+  .finale-title {
+    font-size: clamp(26px, calc(29svh - 70px), 44px);
+  }
+
+  .finale-lede {
+    max-width: none;
+    margin-bottom: 8px;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  .finale-mail {
+    font-size: 22px;
+  }
+
+  .finale-alt {
+    margin-top: 12px;
+  }
+}
+
 /* ── Footer (SiteFooter variant="home") ───────────────────────────────── */
 /* Transparent, a screen tall: the eclipse rests in the empty first row, then
    the links, then the name from edge to edge. */

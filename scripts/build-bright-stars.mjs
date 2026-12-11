@@ -4,8 +4,8 @@
 //
 //   node scripts/build-bright-stars.mjs
 //
-// Downloads the catalogue and its ReadMe (CDS first, then its CfA mirror, then
-// the Harvard copy), reads the byte columns from the ReadMe's byte-by-byte
+// Downloads the catalogue and its ReadMe (CDS's CfA mirror first, then CDS,
+// then the Harvard copy), reads the byte columns from the ReadMe's byte-by-byte
 // description and stops if they are not where this script expects them, then
 // keeps the stars with V <= 5.5 that can ever enter the hero's frame. Nothing
 // is written to disk but the module.
@@ -28,8 +28,10 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const out = resolve(root, 'src/shared/sky/brightStars.js')
 
 const SOURCES = [
-  { readme: 'https://cdsarc.cds.unistra.fr/ftp/V/50/ReadMe', catalog: 'https://cdsarc.cds.unistra.fr/ftp/V/50/catalog.gz' },
+  // CDS's CfA mirror first: it is the one that has been answering.
   { readme: 'https://vizier.cfa.harvard.edu/ftp/cats/V/50/ReadMe', catalog: 'https://vizier.cfa.harvard.edu/ftp/cats/V/50/catalog.gz' },
+  // CDS itself, kept as a fallback (it has not been answering at this path).
+  { readme: 'https://cdsarc.cds.unistra.fr/ftp/V/50/ReadMe', catalog: 'https://cdsarc.cds.unistra.fr/ftp/V/50/catalog.gz' },
   // Same files under other names; plain http only.
   { readme: 'http://tdc-www.harvard.edu/catalogs/bsc5.readme', catalog: 'http://tdc-www.harvard.edu/catalogs/bsc5.dat.gz' },
 ]
