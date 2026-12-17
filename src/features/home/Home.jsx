@@ -5,6 +5,8 @@ import BlackHoleHero from './BlackHoleHero.jsx'
 import HomeFinale from './HomeFinale.jsx'
 import { sectionVars } from './scene/scene.js'
 import { useHomeScene } from './scene/useHomeScene.js'
+import { useNearViewport } from '../../shared/ui/useNearViewport.js'
+import ProductList from './ProductList.jsx'
 import './Home.css'
 
 // The black hole ships with the page: its poster is the largest thing on the
@@ -12,48 +14,11 @@ import './Home.css'
 // The component itself is small; the WebGPU renderer (vgpu, the shaders) is
 // still fetched on demand, after the poster is up.
 //
-// The carousel, a WebGL2 pipeline below the fold, is split off and mounted
-// late (useLateMount). A failed chunk load (flaky network, a deploy that
-// replaced the chunk) renders nothing instead of throwing: with no error
-// boundary above it, a rejected lazy import would unmount the whole page.
+// Keep the text and repository links available if the optional renderer
+// is unavailable, including after a deploy replaces an old chunk URL.
 const WarpCarousel = lazy(() =>
-  import('./WarpCarousel.jsx').catch(() => ({ default: () => null }))
+  import('./WarpCarousel.jsx').catch(() => ({ default: ProductList }))
 )
-
-// True once the page has loaded and the browser is idle, or as soon as the
-// element comes within a screen of the viewport, whichever is first. Keeps a
-// below-the-fold section's code and pictures off the first load without ever
-// leaving its place empty when someone scrolls to it.
-function useLateMount(ref) {
-  const [on, setOn] = useState(false)
-  useEffect(() => {
-    const el = ref.current
-    if (on || !el) return undefined
-    let cancelIdle = () => {}
-    const mount = () => setOn(true)
-    const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && mount(), {
-      rootMargin: '0px 0px 100% 0px',
-    })
-    io.observe(el)
-    const afterLoad = () => {
-      if (typeof requestIdleCallback === 'function') {
-        const id = requestIdleCallback(mount, { timeout: 2000 })
-        cancelIdle = () => cancelIdleCallback(id)
-      } else {
-        const id = setTimeout(mount, 300)
-        cancelIdle = () => clearTimeout(id)
-      }
-    }
-    if (document.readyState === 'complete') afterLoad()
-    else window.addEventListener('load', afterLoad, { once: true })
-    return () => {
-      io.disconnect()
-      window.removeEventListener('load', afterLoad)
-      cancelIdle()
-    }
-  }, [ref, on])
-  return on
-}
 
 const REDUCED_QUERY = '(prefers-reduced-motion: reduce)'
 
@@ -74,7 +39,7 @@ function useReducedMotion() {
 /**
  * One black hole, three camera stations, one scroll. The render is a fixed
  * layer behind the whole page (BlackHoleHero); useHomeScene moves the camera
- * and lights it from the scroll position. The carousel turns on its own.
+ * and lights it from the scroll position.
  * Every section here is transparent, so the render is the ground under all
  * of it.
  */
@@ -82,13 +47,7 @@ export default function Home() {
   const reduce = useReducedMotion()
   const { rootRef, onReady, onCarousel } = useHomeScene({ reduce })
   const spreadRef = useRef(null)
-  const carouselOn = useLateMount(spreadRef)
-
-  useEffect(() => {
-    requestAnimationFrame(() => {
-      document.querySelectorAll('#heroTitle .line').forEach((line) => line.classList.add('in'))
-    })
-  }, [])
+  const [carouselOn, prepareWork] = useNearViewport(spreadRef, 1.2)
 
   return (
     <div className="home" ref={rootRef} style={sectionVars()}>
@@ -99,14 +58,24 @@ export default function Home() {
         <header className="hero" id="top">
           <div className="copy">
             <h1 id="heroTitle">
-              <span className="line"><span className="inner">Building mindful systems for a</span></span>
+              <span className="line"><span className="inner">Building mindful systems for a</span></span>{' '}
               <span className="line"><span className="inner">conscious world.</span></span>
             </h1>
-            <span className="scroll"><span className="par">(</span>Scroll<span className="par">)</span></span>
+            <Link
+              to="/#work"
+              className="scroll"
+              aria-label="Scroll to What I've been making"
+              onPointerEnter={prepareWork}
+              onFocus={prepareWork}
+              onPointerDown={prepareWork}
+            >
+              <span><span className="par">(</span>Scroll<span className="par">)</span></span>
+              <svg viewBox="0 0 20 24" aria-hidden="true"><path d="M10 2v19m-7-7 7 7 7-7" /></svg>
+            </Link>
           </div>
         </header>
 
-        <section className="products" id="work" aria-labelledby="products-title" data-scroll-offset="1.3">
+        <section className="products" id="work" aria-labelledby="products-title" data-scroll-target=".products-spread">
           {/* The ring holds this title in its middle, then goes dark. */}
           <div className="products-intro">
             <div className="products-title-frame">
@@ -114,7 +83,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="products-spread" ref={spreadRef}>
+          <div className="products-spread" ref={spreadRef} tabIndex={-1} aria-labelledby="products-title" role="group">
             <div className="products-spread-frame">
               {carouselOn && (
                 <Suspense fallback={null}>

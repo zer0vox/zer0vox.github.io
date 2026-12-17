@@ -369,86 +369,16 @@ nav.top {
   z-index: 50;
   background: transparent;
   padding: 22px var(--pad-x);
-}
-
-/* Liquid glass. The material is a pseudo-element rather than the bar's own
-   background so it can be a floating capsule inset from the fixed full-bleed
-   nav, and so it can fade in without touching the bar's box (see
-   useScrolledPastHero — a nav that resized would chase its own threshold).
-   The look is three layers: a backdrop blur that also lifts saturation so the
-   page reads as refracted rather than greyed, a top-lit gradient, and inset
-   hairlines that give the capsule a lit upper rim and a hint of bounce along
-   the bottom.
-
-   The two brightness steps at the end of the filter are a ceiling, not a
-   dimmer. The first pushes anything above 40% past white, where the filter
-   clamps it; the second brings everything else back to exactly where it was.
-   Dark pages pass through untouched, while a pale photograph under the bar
-   (the mountain band on Philosophy, the About portrait on a landscape phone)
-   is held at a mid grey the ivory wordmark still reads against. An engine
-   that does not clamp between filter steps multiplies the pair back to 1 and
-   shows the glass as it was. */
-nav.top::before {
-  content: "";
-  position: absolute;
-  inset: 8px var(--pad-x);
-  max-width: calc(var(--max) + var(--nav-inset) * 2);
-  margin-inline: auto;
-  border-radius: 999px;
-  background: linear-gradient(
-    180deg,
-    rgba(var(--fg-rgb), 0.14),
-    rgba(var(--fg-rgb), 0.05) 46%,
-    rgba(var(--fg-rgb), 0.02)
-  );
-  -webkit-backdrop-filter: blur(20px) saturate(180%) brightness(2.5) brightness(0.4);
-  backdrop-filter: blur(20px) saturate(180%) brightness(2.5) brightness(0.4);
-  box-shadow:
-    inset 0 1px 0 rgba(var(--fg-rgb), 0.42),
-    inset 0 -1px 0 rgba(var(--fg-rgb), 0.1),
-    inset 0 0 0 1px rgba(var(--fg-rgb), 0.1),
-    0 14px 38px rgba(0, 0, 0, 0.34);
-  opacity: 0;
-  transform: translateY(-8px) scale(0.985);
-  transition:
-    opacity 0.5s var(--ease),
-    transform 0.5s var(--ease);
   pointer-events: none;
+  container-type: inline-size;
 }
 
-nav.top.is-glass::before {
-  opacity: 1;
-  transform: none;
-}
-
-/* No backdrop-filter (older Firefox): carry the same shape on a tinted panel
-   so the bar still separates from the content sliding under it. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  nav.top::before {
-    background: rgba(15, 16, 18, 0.88);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  nav.top::before {
-    transform: none;
-    transition: opacity 0.2s linear;
-  }
-}
-
-/* Positioned so it paints above nav.top::before: the capsule is absolutely
-   positioned, and an in-flow .inner would otherwise sit underneath its glass.
-   The bar is the wordmark at one end and the Menu button (RevealMenu) at the
-   other. */
 nav.top .inner {
   position: relative;
-  z-index: 1;
-  /* Same outer box as the capsule above, with the clearance taken out of the
-     inside. --max stays the width the contents are laid out in, which is what
-     keeps the bar on the same grid as the page under it. */
-  max-width: calc(var(--max) + var(--nav-inset) * 2);
-  padding-inline: var(--nav-inset);
+  --travel: max(0px, (min(100cqi, var(--max)) - 360px) / 2);
+  max-width: var(--max);
   margin-inline: auto;
+  padding-inline: var(--nav-inset);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -456,9 +386,39 @@ nav.top .inner {
   color: var(--fg);
 }
 
+nav.top .inner > * {
+  pointer-events: auto;
+}
+
+nav.top .inner::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -7px var(--travel);
+  border-radius: 32px;
+  background: rgba(var(--bg-rgb), .94);
+  border: 1px solid var(--line);
+  opacity: 0;
+  transition: opacity .22s var(--ease);
+}
+
+nav.top.is-glass .inner::before {
+  opacity: 1;
+  transition-delay: .12s;
+}
+
+nav.top.is-glass .brand { transform: translateX(var(--travel)); }
+nav.top.is-glass .nav-menu { transform: translateX(calc(-1 * var(--travel))); }
+
+@media (prefers-reduced-motion: no-preference) {
+  nav.top .inner > * {
+    transition: transform .4s var(--ease), opacity .2s var(--ease), background-color .2s var(--ease), border-color .2s var(--ease);
+  }
+}
+
 nav.top .brand {
   font-weight: 700;
-  font-size: 28px;
+  font-size: 24px;
   letter-spacing: -0.025em;
   line-height: 1;
 }
@@ -515,33 +475,47 @@ nav.top .brand {
 
 .hero h1 .line {
   display: block;
-  overflow: hidden;
 }
 
 .hero h1 .line .inner {
   display: inline-block;
 }
 
-.hero h1 .line.in .inner {
-  animation: heroLineIn 1s cubic-bezier(.22, .7, .18, 1) forwards;
+@media (prefers-reduced-motion: no-preference) {
+  .hero h1 {
+    animation: heroLineIn .58s var(--ease);
+  }
 }
 
-.hero h1 .line:nth-child(1) .inner { animation-delay: .05s; }
-.hero h1 .line:nth-child(2) .inner { animation-delay: .20s; }
-.hero h1 .line:nth-child(3) .inner { animation-delay: .34s; }
-
 @keyframes heroLineIn {
-  from { transform: translateY(110%); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+  from { transform: translateY(10px); opacity: .55; }
 }
 
 .hero .scroll {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 12px;
+  min-height: 44px;
   font-weight: 500;
-  font-size: 18px;
+  font-size: 16px;
 }
 
 .hero .scroll .par {
-  color: var(--fg-dim);
+  color: var(--fg-mute);
+}
+
+.hero .scroll svg {
+  width: 18px;
+  height: 22px;
+  stroke: var(--champagne);
+  stroke-width: 1.5;
+  fill: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero .scroll svg { transition: transform .22s var(--ease); }
+  .hero .scroll:is(:hover, :focus-visible) svg { transform: translateY(4px); }
 }
 
 .about {
@@ -652,10 +626,6 @@ footer .baseline {
     padding: 14px var(--pad-x);
   }
 
-  nav.top::before {
-    inset: 5px var(--pad-x);
-    border-radius: 22px;
-  }
 
   nav.top .brand {
     font-size: 17px;
@@ -738,8 +708,8 @@ footer .baseline {
 
 /* A liquid chrome: near-black surface, screen-blended specular pools and a
    contrast/saturate grade, poured into a small morphing blob. Used for the
-   route chunks and for the About hero, whose photograph and alpenglow layer
-   are the heaviest images on the site. The boot phase, which
+   route chunks and for the About hero, whose photograph is one of the
+   heaviest images on the site. The boot phase, which
    runs before this stylesheet exists, has a standalone copy of all of it in
    index.html; retune the two together.
 

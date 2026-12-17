@@ -2,10 +2,11 @@ import { useEffect } from 'react'
 
 // Dev-only Tweakpane panel for the About hero.
 //
-// Every number in that hero (the drift, tint ceiling, the night's edge, when
-// the standfirst retires) was originally picked by feel and never looked at on
-// a real screen. This hands you the dials: drag, watch, and when it feels
-// right, copy the values into AboutHero.jsx / About.css.
+// The hero's timing (how hard the scrub lags the scroll, when the standfirst
+// arrives and retires) was picked by feel. This hands you the dials: drag,
+// watch, and when it feels right, copy the values into AboutHero.jsx. The
+// ship's path and look are numbers too, in hero/shipLayout.js and
+// hero/shipScene.js.
 //
 // `import.meta.env.DEV` is statically false in a production build, so Rollup
 // drops this whole branch and Tweakpane never enters the bundle.
@@ -24,18 +25,7 @@ export function useHeroTuner(values, onChange) {
       const state = { ...values }
       pane = new Pane({ title: 'hero — greenhueblues', expanded: true })
 
-      const motion = pane.addFolder({ title: 'motion' })
-      motion.addBinding(state, 'frameY', { min: -240, max: 0, step: 1, label: 'frame y' })
-      motion.addBinding(state, 'sweepFrom', { min: -40, max: 100, step: 1, label: 'shadow from %' })
-      motion.addBinding(state, 'sweepTo', { min: -60, max: 60, step: 1, label: 'shadow to %' })
-
-      const tone = pane.addFolder({ title: 'tone' })
-      tone.addBinding(state, 'nightTint', { min: 0, max: 1, step: 0.01, label: 'night tint' })
-      tone.addBinding(state, 'glowTo', { min: 0, max: 1.6, step: 0.01, label: 'glow peak' })
-
       const timing = pane.addFolder({ title: 'timing' })
-      timing.addBinding(state, 'glowPeakAt', { min: 0.05, max: 0.95, step: 0.01, label: 'glow peak at' })
-      timing.addBinding(state, 'starsFrom', { min: 0, max: 0.85, step: 0.01, label: 'stars from' })
       timing.addBinding(state, 'lerp', { min: 0.02, max: 0.4, step: 0.01, label: 'scroll lag' })
       timing.addBinding(state, 'appearAt', { min: 0, max: 0.6, step: 0.01, label: 'line in at' })
       timing.addBinding(state, 'appearFadeFrom', { min: 0.4, max: 1, step: 0.01, label: 'line out from' })

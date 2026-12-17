@@ -137,8 +137,8 @@ export default function ContactDrawer() {
       }
       anim = gsap
         .timeline()
-        .to(scrim, { opacity: 1, duration: 0.4, ease: 'power1.out' }, 0)
-        .to(panel, { xPercent: 0, opacity: 1, duration: 0.55, ease: EASE_SLIDE }, 0)
+        .to(scrim, { opacity: 1, duration: 0.28, ease: 'power1.out' }, 0)
+        .to(panel, { xPercent: 0, opacity: 1, duration: 0.38, ease: EASE_SLIDE }, 0)
     }
     const slideOut = (done) => {
       anim?.kill()
@@ -152,8 +152,8 @@ export default function ContactDrawer() {
       }
       anim = gsap
         .timeline({ onComplete: finish })
-        .to(panel, { xPercent: 106, duration: 0.42, ease: EASE_SLIDE }, 0)
-        .to(scrim, { opacity: 0, duration: 0.32, ease: 'power1.out' }, 0)
+        .to(panel, { xPercent: 106, duration: 0.28, ease: EASE_SLIDE }, 0)
+        .to(scrim, { opacity: 0, duration: 0.24, ease: 'power1.out' }, 0)
     }
 
     motionRef.current = { slideIn, slideOut }

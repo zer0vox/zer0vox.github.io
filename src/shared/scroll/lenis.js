@@ -34,5 +34,5 @@ export function getLenis() {
 export function scrollToOffset(top, options = {}) {
   const lenis = getLenis()
   if (lenis) lenis.scrollTo(top, { duration: 1.1, ...options })
-  else window.scrollTo({ top, behavior: 'smooth' })
+  else window.scrollTo({ top, behavior: 'instant' })
 }

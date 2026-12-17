@@ -10,7 +10,7 @@ import {
   paintCard,
   parseColor,
 } from './domain/productCards.js'
-import './WarpCarousel.css'
+import ProductList, { Caption } from './ProductList.jsx'
 
 /*
  * Warp Carousel, ported from "Warp Carousel" by Louis Studios
@@ -22,9 +22,8 @@ import './WarpCarousel.css'
  * and composites them over a stage lit by one soft elliptical glow per card
  * above and below. Past |u| = 236 stage units a horizontal lens folds the
  * outer strip of each card into the big curved flares that run off the
- * edges, one lens sample per colour channel for the fringes. The ring path
- * (poseAt), the spin curve, the glow shapes, the shaders and the
- * spin / spring / fade / drag state machine are the original's numbers.
+ * edges, one lens sample per colour channel for the fringes. The geometry and lighting follow the original.
+ * Turning is opt-in and the transition responds immediately to input.
  *
  * Adapted here: the three product faces (productCards.js), the dark page
  * background, the caption, buttons and counter under the stage, autoplay
@@ -111,56 +110,10 @@ function poseAt(q0) {
   return [sg * (X - D * Math.cos(yaw)), Z - D * Math.sin(yaw), sg * yaw]
 }
 
-// ── Spin curve: frames (30 fps) -> progress, through these keys ──────────
-const KEY_F = [0, 3, 6, 8, 10, 11, 12, 13, 14, 16, 18, 21, 25, 30, 36, 45, 55, 70, 88, 110]
-const KEY_P = [
-  0, 0.02175, 0.12069, 0.22549, 0.35493, 0.43254, 0.51436, 0.5952, 0.6751, 0.83199, 0.9709, 1.12669,
-  1.27958, 1.40975, 1.53561, 1.68385, 1.79183, 1.89191, 1.95233, 2,
-]
-const REST = 0.06511 // the ring rests this far past a card, so the front card leans a touch
-const START_FRAME = 81.828 // the first frame shown: the ring is already turning in
-const SPIN_FRAMES = 110
-const TANGENTS = (() => {
-  const n = KEY_F.length
-  const h = KEY_F.slice(1).map((f, i) => f - KEY_F[i])
-  const d = h.map((hi, i) => (KEY_P[i + 1] - KEY_P[i]) / hi)
-  const m = new Array(n).fill(0)
-  for (let i = 1; i < n - 1; i++) {
-    if (d[i - 1] * d[i] <= 0) m[i] = 0
-    else {
-      const w1 = 2 * h[i] + h[i - 1]
-      const w2 = h[i] + 2 * h[i - 1]
-      m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i])
-    }
-  }
-  const end = (d[0] + d[n - 2]) / 2
-  m[0] = end
-  m[n - 1] = end
-  return m
-})()
-
-function spin(f) {
-  if (f <= 0) return 0
-  if (f >= SPIN_FRAMES) return 1
-  let i = 0
-  while (i < KEY_F.length - 2 && f > KEY_F[i + 1]) i++
-  const h = KEY_F[i + 1] - KEY_F[i]
-  const t = (f - KEY_F[i]) / h
-  const h00 = 2 * t ** 3 - 3 * t ** 2 + 1
-  const h10 = t ** 3 - 2 * t ** 2 + t
-  const h01 = -2 * t ** 3 + 3 * t ** 2
-  const h11 = t ** 3 - t ** 2
-  return (h00 * KEY_P[i] + h10 * h * TANGENTS[i] + h01 * KEY_P[i + 1] + h11 * h * TANGENTS[i + 1]) / 2
-}
-
-// The spin stretched over n frames (a long autoplay gap holds the tail).
-function spinN(f, n) {
-  if (n <= SPIN_FRAMES + 0.5) return spin((f * SPIN_FRAMES) / Math.max(1, n))
-  const k = 80
-  return f <= k ? spin(f) : spin(k + ((f - k) * (SPIN_FRAMES - k)) / (n - k))
-}
-
-const FIRST_DELAY = (SPIN_FRAMES - START_FRAME) / 30
+// Start and finish on the chosen product. A short ease gives direct
+// feedback to a tap without a long tail of nearly identical GPU frames.
+const REST = 0.035
+const TURN_SECONDS = 0.46
 
 // [centre x, half width, strength] of the glow a card lays above and below
 // the stage: the weighted spread of its visible face along x.
@@ -276,10 +229,11 @@ vec4 shadeCard(vec4 pose, vec2 ps, float fx, float fy, out float depth){
   if (d > fp) return vec4(0.0);
   float cov = clamp(0.5 - d / fp, 0.0, 1.0);
   if (cov <= 0.0) return vec4(0.0);
-  vec2 uv = vec2(s / CW + 0.5, 0.5 - y / CH);
+  // The side cards show their reverse face. Keep their lettering readable.
+  vec2 uv = vec2((den > 0.0 ? -s : s) / CW + 0.5, 0.5 - y / CH);
   vec4 tex = textureGrad(uTex, vec3(uv, pose.w), vec2(fs / CW, 0.0), vec2(0.0, fyc / CH));
   depth = t;
-  return vec4(tex.rgb, 1.0) * cov;
+  return vec4(tex.rgb * mix(0.46, 1.0, smoothstep(-0.25, 0.85, c)), 1.0) * cov;
 }
 
 vec4 scene(vec2 ps, float fx, float fy, int base){
@@ -335,7 +289,7 @@ vec4 render(vec2 pu, float halfH, int base){
   // stages wider than 5:4 simply run the outermost flare column on to the edge
   float au = min(abs(pu.x), 360.0);
   float px = 1.0 / uUnit;
-  vec3 bg = stage(pu, halfH, base);
+  vec3 bg = stage(pu, halfH, base) * 0.14;
   if (au < 236.0 || uWarp <= 0.0) {
     vec4 c = scene(pu, px, px, base);
     return vec4(c.rgb + (1.0 - c.a) * bg, c.a);
@@ -374,7 +328,8 @@ void main(){
   float halfH = 0.5 * uRes.y / uUnit;
   vec4 col = render(pu, halfH, 0);
   if (uMix > 0.0) col = mix(col, render(pu, halfH, 4), uMix);
-  outColor = col;
+  // Let the side cards fall back into the page sky.
+  outColor = col * (1.0 - smoothstep(280.0, 395.0, abs(pu.x)));
 }`
 
 const UNIFORMS = ['uTex', 'uRes', 'uUnit', 'uPose', 'uGlowCol', 'uGlowShape', 'uBg', 'uWarp', 'uMix']
@@ -492,9 +447,9 @@ const RING = (() => {
   while (n < 4) n += REAL
   return n
 })()
-const GAP = 3.6667 // seconds between autoplay turns
-const STEP = 2 // cards per autoplay turn
-const WARP = 1
+const GAP = 7 // seconds between autoplay turns
+const STEP = 1 // cards per autoplay turn
+const WARP = 0.34
 const GLOWS = CARDS.map((c) => parseColor(c.glow || '#7fd0f0'))
 
 const mod = (n, m) => ((n % m) + m) % m
@@ -586,6 +541,7 @@ export default function WarpCarousel({ ref }) {
     }
   }, [near])
   const [index, setIndex] = useState(0)
+  const [playing, setPlaying] = useState(false)
 
   // Motion state, as the original keeps it. `to` is where the ring is headed
   // (always index + REST, or an integer after a throw), so a new index is
@@ -595,11 +551,9 @@ export default function WarpCarousel({ ref }) {
     from: index,
     to: index,
     t0: 0,
-    n: SPIN_FRAMES,
     v: 0,
     mode: 'rest',
     nextAuto: Infinity,
-    autoPending: false,
     fadeFrom: index,
     fadeT0: 0,
     dragX: 0,
@@ -612,17 +566,18 @@ export default function WarpCarousel({ ref }) {
     hiddenAt: 0,
     hold: false,
   })
-  const opts = useRef({ reduced })
-  const api = useRef({ kick: () => {}, draw: () => {} })
+  const opts = useRef({ reduced, playing })
+  const api = useRef({ kick: () => {} })
   const shown = useRef(index)
 
   const request = useCallback((i) => setIndex(i), [])
 
   // Reduced motion switched on or off: wake the loop so autoplay follows.
   useEffect(() => {
-    opts.current.reduced = reduced
+    opts.current = { reduced, playing }
+    motion.current.nextAuto = now() + GAP
     api.current.kick()
-  }, [reduced])
+  }, [reduced, playing])
 
   // A new index: spin there (or fade, under reduced motion).
   useEffect(() => {
@@ -632,8 +587,6 @@ export default function WarpCarousel({ ref }) {
     if (prev === index) return
     const dx = index - prev
     const t = now()
-    const auto = m.autoPending
-    m.autoPending = false
     const base = Math.round(m.to - REST)
     if (opts.current.reduced) {
       m.fadeFrom = m.P
@@ -648,10 +601,9 @@ export default function WarpCarousel({ ref }) {
       m.from = m.P
       m.to = base + dx + REST
       m.t0 = t
-      m.n = auto ? GAP * 30 : SPIN_FRAMES
       m.mode = 'spin'
     }
-    if (!auto) m.nextAuto = t + GAP
+    m.nextAuto = t + GAP
     api.current.kick()
   }, [index])
 
@@ -723,9 +675,9 @@ export default function WarpCarousel({ ref }) {
 
     const progressAt = (t) => {
       if (m.mode === 'spin') {
-        const f = (t - m.t0) * 30
-        m.P = m.from + (m.to - m.from) * spinN(f, m.n)
-        if (f >= m.n) m.mode = 'rest'
+        const p = Math.min(1, Math.max(0, (t - m.t0) / TURN_SECONDS))
+        m.P = m.from + (m.to - m.from) * (1 - (1 - p) ** 3)
+        if (p >= 1) m.mode = 'rest'
       } else if (m.mode === 'spring') {
         const dt = Math.min(0.034, Math.max(0, t - m.lastT))
         m.lastT = t
@@ -741,7 +693,7 @@ export default function WarpCarousel({ ref }) {
           m.mode = 'rest'
         }
       } else if (m.mode === 'fade') {
-        const k = Math.min(1, (t - m.fadeT0) / 0.45)
+        const k = Math.min(1, (t - m.fadeT0) / 0.16)
         if (k >= 1) m.mode = 'rest'
         return { P: m.P, Pb: m.fadeFrom, mix: 1 - k * k * (3 - 2 * k) }
       }
@@ -788,12 +740,14 @@ export default function WarpCarousel({ ref }) {
       // Zero, not --bg: the canvas is transparent now and the ground is the
       // page behind it, so the glows are pure light added on top.
       gl.uniform3f(loc.uBg, 0, 0, 0)
-      gl.uniform1f(loc.uWarp, WARP)
+      // Keep the lens flare for the turn, never across resting lettering.
+      const turn = Math.abs(Math.sin((P - REST) * Math.PI))
+      gl.uniform1f(loc.uWarp, opts.current.reduced || m.mode === 'rest' ? 0 : WARP * turn)
       gl.uniform1f(loc.uMix, mix)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     }
 
-    const autoOn = () => !opts.current.reduced && !m.hold
+    const autoOn = () => opts.current.playing && !opts.current.reduced && !m.hold
 
     // One frame. Runs every frame while the ring moves; at rest it sleeps
     // until the next autoplay turn is due (or for good, when autoplay waits).
@@ -805,12 +759,11 @@ export default function WarpCarousel({ ref }) {
       const t = now()
       if (autoOn() && m.mode !== 'drag' && m.mode !== 'spring' && t >= m.nextAuto) {
         m.nextAuto = Math.max(m.nextAuto + GAP, t + GAP * 0.5)
-        m.autoPending = true
         request(shown.current + STEP)
       }
       draw(t)
-      if (m.mode !== 'rest') raf = requestAnimationFrame(loop)
-      else if (autoOn()) timer = setTimeout(kick, Math.max(0, (m.nextAuto - t) * 1000) + 16)
+      if (m.mode !== 'rest' && m.mode !== 'drag') raf = requestAnimationFrame(loop)
+      else if (autoOn() && m.mode === 'rest') timer = setTimeout(kick, Math.max(0, (m.nextAuto - t) * 1000) + 16)
     }
     const kick = () => {
       if (!raf && !disposed && m.visible) {
@@ -819,21 +772,11 @@ export default function WarpCarousel({ ref }) {
         raf = requestAnimationFrame(loop)
       }
     }
-    api.current = { kick, draw: () => draw(now()) }
+    api.current = { kick }
 
-    // Start: with autoplay the ring is already turning in from one turn back.
-    const t0 = now()
-    if (!opts.current.reduced) {
-      m.from = shown.current - STEP + REST
-      m.to = shown.current + REST
-      m.t0 = t0 - START_FRAME / 30
-      m.n = SPIN_FRAMES
-      m.mode = 'spin'
-      m.P = m.from + (m.to - m.from) * spin(START_FRAME)
-      m.nextAuto = t0 + FIRST_DELAY
-    } else {
-      m.nextAuto = t0 + GAP
-    }
+    m.P = m.to = shown.current + (opts.current.reduced ? 0 : REST)
+    m.mode = 'rest'
+    m.nextAuto = now() + GAP
 
     // The context and its shader; the ring draws once both they and the
     // faces are in. No WebGL2 after all (the shader failed): the list.
@@ -933,7 +876,7 @@ export default function WarpCarousel({ ref }) {
         ctx.gl.deleteBuffer(ctx.buf)
         ctx.gl.deleteProgram(ctx.prog)
       }
-      api.current = { kick: () => {}, draw: () => {} }
+      api.current = { kick: () => {} }
     }
   }, [near, webgl, request])
 
@@ -953,11 +896,12 @@ export default function WarpCarousel({ ref }) {
 
   // ── Drag, tap, keys (the original's numbers) ──
   const onPointerDown = (e) => {
-    if (e.button > 0) return
+    if (e.button > 0 || !e.isPrimary) return
     const m = motion.current
     e.currentTarget.setPointerCapture?.(e.pointerId)
     m.base = Math.round(m.to - REST)
     m.mode = 'drag'
+    m.pointerId = e.pointerId
     m.dragX = e.clientX
     m.downX = e.clientX
     m.dragP = m.P
@@ -968,23 +912,32 @@ export default function WarpCarousel({ ref }) {
   }
   const onPointerMove = (e) => {
     const m = motion.current
-    if (m.mode !== 'drag') return
+    if (m.mode !== 'drag' || m.pointerId !== e.pointerId) return
     const r = stageRef.current.getBoundingClientRect()
     const u = Math.min(r.width / STAGE_W, r.height / STAGE_H)
     const t = now()
+    if (!u) return
     const P = m.dragP - (e.clientX - m.dragX) / (u * 300)
     const dt = Math.max(1 / 240, t - m.lastT)
     m.v = 0.6 * m.v + 0.4 * ((P - m.P) / dt)
     m.P = P
     m.lastT = t
     if (Math.abs(e.clientX - m.downX) > 5) m.moved = true
-    api.current.draw()
+    api.current.kick()
   }
   const onPointerUp = (e) => {
     const m = motion.current
-    if (m.mode !== 'drag') return
+    if (m.mode !== 'drag' || m.pointerId !== e.pointerId) return
     const t = now()
     m.nextAuto = t + GAP
+    if (e.type !== 'pointerup') {
+      // Native vertical pan and interrupted gestures are never side taps.
+      m.mode = 'spring'
+      m.v = 0
+      m.lastT = t
+      api.current.kick()
+      return
+    }
     if (!m.moved) {
       // A tap: on a side card, turn to it; anywhere else, carry on.
       const r = stageRef.current.getBoundingClientRect()
@@ -999,7 +952,8 @@ export default function WarpCarousel({ ref }) {
       return
     }
     if (t - m.lastT > 0.08) m.v = 0
-    const target = Math.round(m.P + m.v * 0.16)
+    const target = Math.max(m.base - 1, Math.min(m.base + 1, Math.round(m.P + m.v * 0.12)))
+    m.v = Math.max(-5, Math.min(5, m.v))
     m.to = target
     m.mode = 'spring'
     m.lastT = t
@@ -1017,17 +971,7 @@ export default function WarpCarousel({ ref }) {
     request(shown.current + (e.key === 'ArrowRight' ? 1 : -1))
   }
 
-  if (webgl === false) {
-    return (
-      <ul className="wc-list" aria-label="Products">
-        {PRODUCTS.map((p) => (
-          <li className="wc-caption" key={p.id}>
-            <Caption product={p} />
-          </li>
-        ))}
-      </ul>
-    )
-  }
+  if (webgl === false) return <ProductList />
 
   const active = mod(index, REAL)
   const product = PRODUCTS[active]
@@ -1041,7 +985,7 @@ export default function WarpCarousel({ ref }) {
       tabIndex={0}
       onKeyDown={onKeyDown}
       onFocus={(e) => {
-        focusVisible.current = e.target.matches?.(':focus-visible') ?? false
+        focusVisible.current = !e.target.closest('.wc-play') && e.target.matches(':focus-visible')
         syncHold()
       }}
       onBlur={(e) => {
@@ -1058,6 +1002,7 @@ export default function WarpCarousel({ ref }) {
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
+        onLostPointerCapture={onPointerUp}
         onPointerEnter={(e) => {
           if (e.pointerType !== 'mouse') return
           pointerOver.current = true
@@ -1077,7 +1022,7 @@ export default function WarpCarousel({ ref }) {
             front, so the cell takes the tallest and nothing above or below
             moves as the products change. */}
         <div className="wc-caption-cell">
-          <div className="wc-caption" aria-live="polite" aria-atomic="true">
+          <div className="wc-caption" aria-live={playing && !reduced ? "off" : "polite"} aria-atomic="true">
             <Caption product={product} />
           </div>
           {PRODUCTS.map((p) => (
@@ -1087,6 +1032,18 @@ export default function WarpCarousel({ ref }) {
           ))}
         </div>
         <div className="wc-controls">
+          {!reduced && (
+            <button
+              type="button"
+              className="wc-btn wc-play"
+              aria-label={playing ? 'Pause product rotation' : 'Play product rotation'}
+              onClick={() => setPlaying(!playing)}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={playing ? 'M8 5v14M16 5v14' : 'M7 4l12 8-12 8z'} />
+              </svg>
+            </button>
+          )}
           <button
             type="button"
             className="wc-btn"
@@ -1115,37 +1072,3 @@ export default function WarpCarousel({ ref }) {
     </div>
   )
 }
-
-function Caption({ product }) {
-  return (
-    <>
-      <div className="wc-cap-head">
-        {product.logo && (
-          <img
-            className={product.logo.pixel ? 'wc-logo wc-logo--pixel' : 'wc-logo'}
-            src={product.logo.src}
-            alt=""
-            width="44"
-            height="44"
-            decoding="async"
-          />
-        )}
-        <div>
-          <h3 className="wc-name">{product.name}</h3>
-          <p className="wc-kind">{product.kind}</p>
-        </div>
-      </div>
-      <p className="wc-body">{product.body}</p>
-      <div className="wc-cap-side">
-        <p className="wc-stack">{product.stack.join(' / ')}</p>
-        <a className="wc-repo" href={product.repo} target="_blank" rel="noreferrer">
-          View on GitHub
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M7 17L17 7M9 7h8v8" />
-          </svg>
-        </a>
-      </div>
-    </>
-  )
-}
-

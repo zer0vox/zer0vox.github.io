@@ -78,7 +78,7 @@ export function SiteNav() {
   const navRef = useRef(null)
   const pastHero = useScrolledPastHero(navRef)
 
-  useRevealOnMount(navRef, { y: -16, duration: 0.6, delay: 0.1 })
+  useRevealOnMount(navRef, { y: -6, duration: 0.32 })
 
   return (
     <>
@@ -143,13 +143,12 @@ export function SiteFooter({ variant }) {
   const home = variant === 'home'
 
   useEffect(() => {
-    if (home || !wordRef.current) return
-
-    gsap.fromTo(
-      wordRef.current,
-      { y: 40, opacity: 0 },
-      { y: 0, opacity: 1, duration: 1, ease: 'power3.out', delay: 0.25 }
-    )
+    if (home || !wordRef.current || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const tween = gsap.from(wordRef.current, {
+      y: 16, opacity: 0.5, duration: 0.55, ease: 'power3.out',
+      scrollTrigger: { trigger: wordRef.current, start: 'top bottom', once: true },
+    })
+    return () => tween.revert()
   }, [home])
 
   if (home) {

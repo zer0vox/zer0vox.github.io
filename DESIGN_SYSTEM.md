@@ -18,8 +18,7 @@ Where things live:
 | Contact form drawer | `src/shared/contact/ContactDrawer.css` / `ContactDrawer.jsx` |
 | Home (black hole, scoped palette, the contact finale) | `src/features/home/Home.css`, `BlackHoleHero.css`, `WarpCarousel.css`, `HomeFinale.jsx` |
 | Philosophy (night photograph and blueprint torch, real moon) | `src/features/philosophy/Philosophy.css`, `Moon.jsx`, `moonRender.js`, `moonPhase.js` |
-| About (real skyline and stars) | `src/features/about/About.css`, `AboutHero.jsx`, `heroSky.js`, `useRealStars.js` |
-| Real sky data | `src/shared/sky/realSky.js`, `brightStars.js` |
+| About (ISS sky, turning Earth, spacecraft) | `src/features/about/About.css`, `AboutHero.jsx`, `hero/` (`SpacecraftLayer.jsx`, `shipScene.js`, `globe.js`, `shipLayout.js`) |
 | Reveal hooks and eases | `src/shared/ui/reveal.js` |
 | Self-hosted fonts | `public/fonts/` (Zodiak is also preloaded in `index.html`) |
 
@@ -79,8 +78,10 @@ variable, never the raw hex.**
 - **Tints come from the rgb triplets**, never loose values: write `rgba(var(--fg-rgb), .14)`,
   not `rgba(255,255,255,.14)` or `rgba(13,13,13,.5)`.
 - Selection is `rgba(var(--blue-rgb), 0.38)` under `--fg`; caret and `accent-color` are `--blue`.
-- Glows and chrome (the loader blob and its halo, the About backdrop) stay in the
-  blue to teal to green range. No violet, magenta, maroon or periwinkle; the old
+- Glows and chrome (the loader blob and its halo, the About backdrop, the About
+  globe's airglow line and the spacecraft's engines) stay in the
+  blue to teal to green range. The About globe itself is grayscale only
+  (`GLOBE_LOOK` in `hero/shipLayout.js`); its one colour is the thin airglow line. No violet, magenta, maroon or periwinkle; the old
   `#a8c7ff` periwinkle accent is gone.
 - The only filled button off the blue moments is ivory (`.cd-send`, section 7).
 
@@ -171,15 +172,8 @@ Other recurring sizes (hardcoded where used): wordmark `28px` (22 under 810, 17 
   `8px` skip link. Form fields have no radius (underline only).
 - **Borders:** hairline `1px solid var(--line)`. Drawers use `box-shadow: inset 0 0 0 1px rgba(var(--fg-rgb), 0.07)`
   instead of a border.
-- **Glass:** nav capsule and small controls use `backdrop-filter: blur(...) saturate(...)`
-  over an ink-tint gradient, with an `@supports not (backdrop-filter)` fallback to a tinted
-  panel. No blur on scrims: it would resample the live WebGL hero every frame.
-  The nav capsule's filter ends in `brightness(2.5) brightness(0.4)`: a brightness
-  ceiling, not a dimmer. Anything darker than 40% passes through unchanged, and a pale
-  photograph under the bar is held at a mid grey the ivory wordmark still reads
-  against. Keep the pair together, in that order.
-- **Shadows:** sparing. The nav capsule: inset ink rims plus `0 14px 38px rgba(0, 0, 0, 0.34)`.
-  Avoid heavy box-shadows on flat UI.
+- **Navigation surface:** past the hero the wordmark and menu gather into a centered dark capsule with a hairline border. Reduced motion removes the position transition.
+- **Shadows:** sparing. Avoid heavy box-shadows on flat UI.
 - **Focus:** always visible. Site default `outline: 2px solid var(--accent); outline-offset: 3px;`
   on `:focus-visible`. Inside drawers the ring is ivory (`rgba(var(--fg-rgb), 0.85)`); on Home it is
   `1px solid var(--champagne)`. Never remove a focus outline without a replacement.
@@ -253,11 +247,7 @@ Copy these patterns rather than reinventing.
 ### Nav bar
 - `nav.top`, `position: fixed`, `22px` vertical padding (`14px` under 480). Wordmark at one
   end, the Menu button at the other. Nothing else in the bar.
-- Past the hero it gains `.is-glass`: a liquid-glass capsule on `::before`
-  (blur 20px, saturate 180%, the brightness ceiling from section 5, lit inset rim) that
-  fades in over `0.5s`. "The hero" is whatever matches `HERO_SELECTOR` in `SiteChrome.jsx`
-  (`.hero`, `.ph-open`, `.hero-wrap`); a new page's hero must match it too. On Home the
-  capsule is replaced by a plain top shade.
+- Past the hero the controls gather into a centered capsule. The transparent bar does not intercept pointer events outside its controls.
 
 ### Menu drawer (`RevealMenu`)
 - Button: `.nav-menu`, a 44px glass circle with two rules; on hover the lower rule
@@ -395,9 +385,9 @@ Test at 360, 390, 480, 810 and 1280 and up, and in landscape on a phone (844x390
   plainly or with a calm opacity rise.
 - **Real things use real data and proper libraries.** The Philosophy moon is three.js
   with NASA's CGI Moon Kit maps, and its hero is a real night photograph; the About
-  hero uses a skyline traced from the photograph (`hero-skyline.json`), an alpenglow
-  layer keyed from it, and real BSC5 stars placed by astronomy-engine for the
-  visitor's moment (`src/shared/sky/realSky.js`); stack logos
+  hero's sky is NASA's ISS photograph iss073e0830977 and its Earth is NOAA-20 VIIRS
+  imagery of the same day from NASA GIBS, on a ray-traced three.js globe
+  (`hero/globe.js`); stack logos
   are self-hosted SVG (`stackMarks.js`). Never ship hand-placed craters, stars or
   logo look-alikes. Lazy-load heavy libraries after load and idle, and check WebGL2
   before importing three.

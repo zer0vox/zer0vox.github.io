@@ -612,8 +612,10 @@
 .ph-mark-photo {
   position: absolute;
   inset: 0;
-  background-size: cover;
-  background-position: 68% 72%;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 68% 72%;
   filter: grayscale(1) contrast(1.12) brightness(1.06);
 }
 
@@ -675,8 +677,10 @@
 .ph-practice-photo {
   position: absolute;
   inset: 0;
-  background-size: cover;
-  background-position: center 45%;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
 }
 
 .ph-practice-scrim {
@@ -789,5 +793,31 @@
 @media (max-width: 480px) {
   .ph {
     --moon-top: 68px;
+  }
+}
+
+/* At high zoom or on a short landscape screen, a pinned dial has no
+   room for a paragraph. Use the same reading order as the text alternative. */
+@media (prefers-reduced-motion: reduce), (max-height: 600px) {
+  .ph-dial-track, .ph-moon--page { display: none; }
+  .ph-stages {
+    position: relative;
+    width: auto;
+    max-width: 68ch;
+    height: auto;
+    padding: 0 var(--pad-x) var(--section-y);
+    margin: 0 auto;
+    list-style: none;
+    clip-path: none;
+    white-space: normal;
+    line-height: 1.6;
+    color: var(--fg-mute);
+  }
+  .ph-stages li { padding-block: 24px; border-top: 1px solid var(--line); }
+  .ph-stages strong {
+    display: block;
+    margin-bottom: 12px;
+    font: var(--display-weight) 32px/1.1 var(--display-font);
+    color: var(--fg);
   }
 }

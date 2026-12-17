@@ -14,7 +14,7 @@
   /* 4.5:1 on black, so it still carries 13-14px text. */
   --ink-3: rgba(236, 235, 230, 0.52);
   /* Text not yet lit. */
-  --ink-ghost: rgba(236, 235, 230, 0.14);
+  --ink-ghost: rgba(var(--fg-rgb), 0.55);
   /* The hero title: warm, where the site-wide mist leans blue. */
   --mist: #e8e1d5;
   --white-hot: #f5f2ea;
@@ -55,25 +55,34 @@ html:has(.home) {
   color: var(--ink);
 }
 
-/* The bar over the page: a plain top shade instead of the glass capsule, which
-   blurred and saturated a moving render under it. It still fades in with
-   is-glass, so the hero at the top is unchanged. */
-.home nav.top::before {
-  inset: 0 0 auto 0;
-  height: 112px;
-  max-width: none;
-  margin: 0;
-  border-radius: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.34) 55%, rgba(0, 0, 0, 0));
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  box-shadow: none;
-  transform: none;
-}
-
-/* ── Hero ─────────────────────────────────────────────────────────────── */
+/* Align the hero and the closing sections with the wordmark. */
 .home .hero {
   background: transparent;
+}
+
+.home .hero .copy {
+  padding-inline: calc(var(--pad-x) + var(--nav-inset));
+  bottom: max(4svh, env(safe-area-inset-bottom));
+}
+
+.home .hero h1 {
+  max-width: none;
+  font-size: clamp(22px, min(3.45vw, 5.1svh), 58px);
+}
+
+@media (max-width: 810px) {
+  .home .hero h1 {
+    font-size: clamp(24px, 6.5vw, 36px);
+    max-width: 20ch;
+    text-wrap: balance;
+  }
+  .home .hero h1 :is(.line, .inner) { display: inline; }
+  .home .hero .copy { gap: 18px; }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .home .hero .copy { grid-template-columns: 1fr auto; }
+  .home .hero h1 { font-size: 21px; max-width: 30ch; }
 }
 
 /* ── Products: the ring title ─────────────────────────────────────────── */
@@ -132,7 +141,7 @@ html:has(.home) {
    takes what the caption leaves of the screen. */
 .products-spread {
   position: relative;
-  height: calc(100svh + var(--sec-spread-pin, 60vh));
+  height: calc(100svh + var(--sec-spread-pin, 35vh));
 }
 
 .products-spread-frame {
@@ -169,17 +178,19 @@ html:has(.home) {
 /* No WebGL2: the captions as a list, which may be taller than a screen. */
 .products-spread:has(.wc-list) {
   height: auto;
+  background: var(--void);
 }
 
 .products-spread-frame:has(> .wc-list) {
   position: relative;
   height: auto;
   display: block;
+  min-height: 100svh;
 }
 
 @media (max-width: 767px) {
   .products-spread {
-    height: calc(100svh + var(--sec-spread-pin-narrow, 50vh));
+    height: calc(100svh + var(--sec-spread-pin-narrow, 25vh));
   }
 
   .products-spread-frame {
@@ -224,7 +235,7 @@ html:has(.home) {
   display: grid;
   align-content: center;
   justify-items: start;
-  padding: 0 16px;
+  padding: 0 calc(var(--pad-x) + var(--nav-inset));
   background: none;
 }
 
@@ -431,7 +442,7 @@ html:has(.home) {
    gaps tightened so it fits. */
 @media (orientation: landscape) and (max-height: 500px) {
   .finale-frame {
-    padding: 68px 16px 14px;
+    padding: 82px 16px 12px;
   }
 
   .finale-title {
@@ -460,7 +471,7 @@ html:has(.home) {
 .home .ftr--home {
   min-height: var(--sec-footer, 100svh);
   display: grid;
-  padding: 0 16px 20px;
+  padding: 0 calc(var(--pad-x) + var(--nav-inset)) 20px;
   border-top: 0;
   background: transparent;
 }
@@ -609,7 +620,7 @@ html:has(.home) {
    only as the light fills it. */
 @media (prefers-reduced-motion: no-preference) {
   .home .ftr--home {
-    --word-ghost: transparent;
+    --word-ghost: rgba(var(--fg-rgb), .22);
   }
 }
 
@@ -663,4 +674,31 @@ html:has(.home) {
   .ftr--home .ftr-row a {
     transition: none;
   }
+}
+
+/* A short phone has room for the card or the description at once.
+   Keep them in normal flow so the next section can never cover either. */
+@media (max-height: 700px), (max-width: 767px) and (max-height: 860px) {
+  .products-spread { height: auto; }
+  .products-spread-frame { position: relative; height: auto; min-height: 100svh; }
+  .home .products-spread .wc-stage { flex: none; height: clamp(220px, 40svh, 460px); min-height: 0; }
+}
+
+.products-spread:focus { outline: none; }
+.home .hero .copy:has(:focus-visible), .finale-frame:has(:focus-visible) { opacity: 1 !important; }
+
+@media (pointer: coarse) {
+  .ftr--home .ftr-row a, .finale-alt a, .finale-mail {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .ftr--home .ftr-row { row-gap: 0; }
+}
+
+@media (orientation: portrait) and (max-height: 650px) {
+  .finale-frame { padding-block: 80px 20px; }
+  .finale-title { font-size: clamp(32px, 6.8svh, 42px); }
+  .finale-lede { margin-bottom: 4px; }
+  .finale-alt { margin-top: 0; }
 }

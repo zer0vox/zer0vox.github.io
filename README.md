@@ -5,6 +5,22 @@ React + Vite, deployed to GitHub Pages at **[greenhueblues.me](https://greenhueb
 
 ## Running it
 
+### PostHog analytics
+
+Create a PostHog project and copy its **project API key** (the public `phc_…`
+token, not a personal API key). In GitHub repository Settings → Secrets and
+variables → Actions → Variables, add `VITE_POSTHOG_KEY` and `VITE_POSTHOG_HOST`.
+Use `https://us.i.posthog.com` for US Cloud or `https://eu.i.posthog.com` for
+EU Cloud. The GitHub Pages workflow includes these values in the next build.
+For a local production preview, set them in `.env.local` before running
+`npm run build` and `npm run preview`. Development mode does not send events.
+
+Only route pageviews are explicitly captured. Autocapture, session recording,
+surveys and feature flag requests are disabled. PostHog's browser SDK stores
+visitor/session identifiers and sends standard browser and referrer properties.
+Review any applicable privacy disclosure and consent requirements before launch.
+Without the token, the site makes no PostHog requests.
+
 ```bash
 npm install
 npm run dev      # vite dev server
@@ -27,19 +43,25 @@ committing the output.
 npm run render:poster         # re-render the black hole posters from the live shaders, then size them
 npm run render:blackhole      # one headless black hole render, for tuning (-- --w 1920 --h 1080 --out hero.png)
 npm run size:posters          # srcset copies of the posters (render:poster already runs it)
-npm run build:hero-layers     # About hero alpenglow layer from the master photo and the skyline
+npm run build:earth-maps      # About hero globe maps from NASA GIBS (VIIRS, 2025-09-27)
+npm run build:hero-orbit      # About hero picture: the ISS photo's sky with the globe baked in
+npm run build:spacecraft      # public/models/spacecraft.glb from the STL master in models-src/
+npm run render:spacecraft-poster  # the spacecraft's resting stills, one per hero layout
 npm run generate:stack-marks  # About Stack marks as inline SVG, into src/features/about/stackMarks.js
 npm run optimize:images       # WebP copies of the raster masters, written beside them
 npm run optimize:models       # geometry pass over public/models (see MODELS.md)
 npm run check:trophy          # asserts the procedural DAAI trophy's geometry is well formed
-node scripts/build-bright-stars.mjs  # rebuilds src/shared/sky/brightStars.js from the Yale BSC5
 ```
 
 `render:poster` and `render:blackhole` need a GPU that `npx vgpu doctor` reports
 healthy. The poster, image and size scripts need `ffmpeg` on PATH.
-`build:hero-layers` uses `sharp`, a direct devDependency. `build-bright-stars`
-downloads the catalogue from CDS's CfA VizieR mirror first, then CDS itself,
-then the Harvard copy, so it needs a network.
+The About hero's sources are not in git: `models-src/` is gitignored and holds
+the spacecraft's STL master, the ISS photograph and the GIBS tiles. Each script's
+header names the exact file or URL; `build:earth-maps` downloads its tiles on
+the first run, so it needs a network once. Run them in order (`build:earth-maps`,
+then `build:hero-orbit`, then `render:spacecraft-poster`): the picture bakes the
+globe from the maps, and the stills are placed over the picture. The last two
+render in headless Chromium through Playwright, with `sharp` for the WebP.
 
 ## Layout
 
@@ -56,12 +78,16 @@ shell composes them, and shared code is the only thing they both reach for.
   Then one real moon that turns through its phases as the page scrolls, the six
   stages of the dial, and a sparse seeded starfield behind the page. It ends at
   the footer.
-- **`/about`** a photograph of the Annapurna range at golden hour that scroll
-  takes into night: the alpenglow holds on the peaks, then the stars actually
-  above Nepal at the visitor's moment come out behind the ridgeline. Then the
-  portrait and story, the Stack marquee and the Experience timeline with its 3D
-  chapter models (see [MODELS.md](MODELS.md)), each credited under the model
-  while its chapter is on. It ends at the footer.
+- **`/about`** the southern Milky Way from the International Space Station, the
+  real Earth below as a giant dome that turns once every three and a half
+  minutes (the clouds of the photograph's own day), and the spacecraft, which
+  the scroll sends away into the stars. The globe and the ship share one
+  three.js canvas, drawn only while the hero is on screen; the picture already
+  has the globe in it at the angle the live one starts from, and is all that
+  reduced motion, Save-Data, weak devices and no WebGL2 get. Then the portrait
+  and story (over a strip of the same horizon), the Stack list and the
+  Experience timeline with its 3D chapter models (see [MODELS.md](MODELS.md)),
+  each credited under the model while its chapter is on. It ends at the footer.
 
 Home's finale is the site's only contact section. The footer's Contact link goes
 to `/#contact`; the finale's button and the menu's Contact open one drawer
@@ -76,9 +102,11 @@ src/
     home/                   landing scene, carousel, finale
       blackhole/            WebGPU black hole: pipeline, WGSL shaders, settings, posters
     about/                  about page, portrait, experience timeline
-      AboutHero.jsx         photo hero: alpenglow, night masked to the real skyline
-      heroSky.js            the night's SVG layers, in the photo's 1600x1200 frame
-      useRealStars.js       draws the real star field once the hero photo is in
+      AboutHero.jsx         pinned hero: the picture, the standfirst, the scroll clock
+      hero/                 the live layer: SpacecraftLayer.jsx (stills, gating,
+                            spin clock), shipScene.js (one renderer: ship + globe),
+                            globe.js (ray-traced Earth), shipLayout.js (cuts,
+                            lens, ship paths, globe placement)
       stackMarks.js         Stack marks, generated (do not edit by hand)
       domain/               experience chapters and their models' credits
       models/               chapter model loader, procedural DAAI trophy
@@ -89,12 +117,11 @@ src/
       sky.js                seeded static starfield
     shell/                  nav, footer, menu drawer
   shared/
-    sky/                    the real sky over Nepal (realSky.js) and its star catalogue
-                            (brightStars.js, generated)
     contact/                contact drawer, validation, Worker endpoint
     scroll/                 Lenis handle
     ui/                     loader, reveal, page lock, social links
-  assets/                   imagery, black hole posters, moon maps, hero skyline
+  assets/                   imagery, black hole posters, moon maps, About hero cuts
+                            and Earth maps
 public/
   CNAME                     custom domain for GitHub Pages
   favicon.svg               golden-spiral tab icon (PHI construction)
@@ -102,7 +129,7 @@ public/
   apple-touch-icon.png      iOS home-screen icon (180x180)
   greenhueblues.png         the wordmark: social share image
   fonts/                    self-hosted woff2 files, declared in src/app/index.css
-  models/                   chapter GLBs (see MODELS.md)
+  models/                   chapter GLBs and the About spacecraft (see MODELS.md)
 scripts/                    asset builders (see Asset scripts)
 workers/contact/            contact Worker, deployed on its own (see Deploying)
 ```
@@ -126,21 +153,30 @@ preloaded in `index.html` because the hero headline is set in it.
   Studio's CGI Moon Kit, public domain. The LRO camera's colour mosaic and the LOLA
   height map, downscaled to 1k and 512 px WebP. Credit NASA's Scientific
   Visualization Studio.
-- **Stars** (`src/shared/sky/brightStars.js`): the Yale Bright Star Catalogue,
-  5th revised edition (Hoffleit & Warren 1991), CDS catalogue V/50 via VizieR. Its
-  ReadMe states no licence; CDS asks that the catalogue and CDS be credited. The
-  file's header records the source URL, the columns read and the cuts applied.
-  Positions are turned to the local sky by
-  [Astronomy Engine](https://github.com/cosinekitty/astronomy) (MIT).
+- **About sky** (`src/assets/about/hero-orbit-*.webp`, `story-airglow-*.webp`):
+  NASA photograph [iss073e0830977](https://images.nasa.gov/details/iss073e0830977),
+  taken from the International Space Station on 27 September 2025. Image
+  courtesy of the Earth Science and Remote Sensing Unit, NASA Johnson Space
+  Center. NASA imagery is not under copyright unless noted, and the record notes
+  none. The 17.8 MB original stays in `models-src/`; `scripts/build-hero-orbit.mjs`
+  records the download URL and every adjustment of the grade.
+- **About Earth** (`src/assets/about/earth-map-{6144,4096}.webp`): VIIRS on
+  NOAA-20, Corrected Reflectance (True Color), the daily mosaic for 27 September
+  2025 (the photograph's own day), from NASA's Global Imagery Browse Services
+  (GIBS, part of EOSDIS; the imagery behind
+  [NASA Worldview](https://worldview.earthdata.nasa.gov)), layer
+  `VIIRS_NOAA20_CorrectedReflectance_TrueColor`. Turned to one grey and cut to
+  the latitudes the hero can show; nothing painted in or taken out (the light
+  streaks over some oceans are sunglint). `scripts/build-earth-maps.mjs` records
+  the request.
+- **About spacecraft** (`public/models/spacecraft.glb`): built by
+  `scripts/build-spacecraft.mjs` from the STL master
+  `models-src/Futuristic_Spacecraft_Model.stl` (not in git). Its source and
+  licence are not recorded yet; see [MODELS.md](MODELS.md).
 - **Stack marks** (`src/features/about/stackMarks.js`): simple-icons (CC0) where it
   has the brand, otherwise Iconify sets: CoreUI Brands (CC0), Devicon Plain (MIT)
   and Web3 Icons Branded (MIT). The generated header records each mark's package,
   version and licence. Brand names and logos are trademarks of their owners.
-- **About skyline** (`src/assets/about/hero-skyline.json`): traced from the hero
-  photograph, with a SegFormer ADE20K segmentation (run through transformers.js)
-  as a coarse sky prior and a per-column refinement at full resolution. That
-  tooling lives outside the repo, and no model or weights ship with the site: only
-  the traced points do. `scripts/build-hero-layers.mjs` describes the format.
 - **3D models**: see [MODELS.md](MODELS.md). The circuit board ("Asus Z170-P
   Motherboard" by Lassi Kaukonen) and the radio ("Military Radio" by ForaMon) are
   both CC BY 4.0, and each is credited on the About page under its own chapter.
@@ -160,6 +196,14 @@ CSS, moves the app's scripts ahead of the poster preloads, and writes
 route's own title (`Philosophy | greenhueblues`, the same title the page sets
 once it mounts) and share metadata, plus a `404.html` copy of the app,
 `robots.txt` and `sitemap.xml`.
+
+The build generates a service worker from scripts/asset-worker.js. It caches
+content-addressed assets as they are requested. HTML, contact submissions and
+unversioned public files use the browser's normal network and HTTP cache.
+A new worker waits for existing tabs to close before replacing the old one.
+
+After a build, run node scripts/check-ui.mjs to check navigation, reduced
+motion, the WebGL fallback and repeat-visit caching in Chromium.
 
 The contact Worker is not part of this deploy. It ships on its own with
 `npx wrangler deploy` from `workers/contact`.

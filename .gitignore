@@ -38,6 +38,7 @@ src/WIP/
 src/*.MOV
 src/Dashain Tihar Popup.html
 design-handover/*.zip
+models-src/
 src/assets/about/green hue.svg
 
 # Local render / audit output

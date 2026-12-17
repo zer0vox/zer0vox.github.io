@@ -22,9 +22,9 @@ export const SECTION = {
   // release beyond it.
   intro: '130svh',
   // The spread's pin, on top of its own screen: a short hold with the orbit
-  // station behind the front card while the carousel turns on its own.
-  spreadPin: '60vh',
-  spreadPinNarrow: '50vh',
+  // station behind the front card during a turn.
+  spreadPin: '35vh',
+  spreadPinNarrow: '25vh',
   about: '90svh',
   finalePin: '50vh',
   footer: '100svh',
@@ -77,7 +77,7 @@ export function MARKERS(r) {
   const m2 = m1 + r.introH - VH
   const m3 = m2 + 0.5 * VH
   const P0 = r.spreadTop
-  const P1 = P0 + r.spreadH - VH
+  const P1 = P0 + Math.max(0, r.spreadH - VH)
   const D = P1 + 0.3 * VH
   const F1 = r.finaleTop
   const F0 = F1 - VH

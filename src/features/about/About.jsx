@@ -1,17 +1,21 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { useNearViewport } from '../../shared/ui/useNearViewport.js'
 import { SiteNav, SiteFooter } from '../shell/SiteChrome'
 import AboutHero from './AboutHero'
 import ExperienceTimeline from './ExperienceTimeline'
 import PortraitSlab from './PortraitSlab.jsx'
 import { STACK_MARKS as marks } from './stackMarks.js'
+import airglow1600 from '../../assets/about/story-airglow-1600.webp'
+import airglow2560 from '../../assets/about/story-airglow-2560.webp'
 import './About.css'
 
 // Ported from the "About.dc.html" file in the greenhueblues Claude Design
 // project. One piece of that design is intentionally not here: the
 // Three.js/GLTF "logo story" scroll-section for the MandaapX building model
-// (new dependency, separate brand, deferred on purpose). The mountain hero
-// is real (see the note in AboutHero.jsx for what's placeholder vs. ported),
-// and Meet the man and the Stack marquee are ported close to verbatim,
+// (new dependency, separate brand, deferred on purpose). The hero is the
+// Milky Way from a NASA photograph over a turning globe of the real Earth,
+// with the spacecraft leaving (see AboutHero.jsx and hero/), and Meet the man
+// and the Stack list are ported close to verbatim,
 // restyled onto this site's own tokens. The page has no contact band of its
 // own: Home's finale (/#contact) is the one contact section.
 
@@ -40,6 +44,9 @@ const STACK = [
 ]
 
 export default function About() {
+  const meetRef = useRef(null)
+  const [nearBio] = useNearViewport(meetRef, 0.85)
+
   useEffect(() => {
     const previous = document.title
     document.title = 'About | greenhueblues'
@@ -48,8 +55,6 @@ export default function About() {
     }
   }, [])
 
-  // Doubled so the -50% keyframe loops seamlessly.
-  const marquee = [...STACK, ...STACK]
 
   return (
     <div className="about-page">
@@ -59,9 +64,9 @@ export default function About() {
 
       <AboutHero />
 
-      <section className="meet wrap" id="meet">
+      <section className="meet wrap" id="meet" ref={meetRef}>
         <div className="meet-cols">
-          <PortraitSlab />
+          {nearBio ? <PortraitSlab /> : <div className="meet-portrait" aria-hidden="true" />}
           <div className="meet-body">
             <p className="meet-lead">
               I&apos;m a tech enthusiast who loves to build, whether that means
@@ -110,27 +115,44 @@ export default function About() {
             </p>
           </div>
         </div>
+        {/* The section's horizon: the crest of the hero's Earth and its
+            airglow line, where the green meets the dark. It has its own room
+            under the copy and never sits behind text. */}
+        <div className="about-story-horizon" aria-hidden="true">
+          {nearBio && <img
+            src={airglow1600}
+            srcSet={`${airglow1600} 1600w, ${airglow2560} 2560w`}
+            sizes="100vw"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />}
+        </div>
+        <p className="about-story-credit">
+          Stars: International Space Station photograph{' '}
+          <a href="https://images.nasa.gov/details/iss073e0830977" target="_blank" rel="noreferrer noopener">
+            iss073e0830977
+          </a>
+          , image courtesy of the Earth Science and Remote Sensing Unit, NASA Johnson Space Center. Earth: VIIRS on
+          NOAA-20, 27 September 2025, the same day, from{' '}
+          <a href="https://worldview.earthdata.nasa.gov" target="_blank" rel="noreferrer noopener">
+            NASA Worldview
+          </a>
+          .
+        </p>
       </section>
 
       <section className="stack wrap" id="stack">
-        <div className="stack-mask">
-          <div className="stack-track" aria-hidden="true">
-            {marquee.map(({ name, mark }, i) => (
-              <span className="stack-item" key={`${name}-${i}`}>
-                <svg className="stack-logo" viewBox={mark.viewBox}>
-                  <path d={mark.d} fill="currentColor" fillRule={mark.fillRule} />
-                </svg>
-                <span className="stack-name">{name}</span>
-              </span>
-            ))}
-          </div>
-          {/* The marquee is decorative and duplicated; this is the real list. */}
-          <ul className="visually-hidden">
-            {STACK.map(({ name }) => (
-              <li key={name}>{name}</li>
-            ))}
-          </ul>
-        </div>
+        <ul className="stack-track">
+          {STACK.map(({ name, mark }) => (
+            <li className="stack-item" key={name}>
+              <svg className="stack-logo" viewBox={mark.viewBox} aria-hidden="true">
+                <path d={mark.d} fill="currentColor" fillRule={mark.fillRule} />
+              </svg>
+              <span>{name}</span>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <ExperienceTimeline />

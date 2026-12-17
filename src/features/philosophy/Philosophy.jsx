@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SiteNav, SiteFooter } from '../shell/SiteChrome'
@@ -41,7 +41,8 @@ const STAGES = [
 
 const SPREAD = 24        // degrees of drum between one stage and the next
 const LENS_PITCH = SPREAD * 3  // px the focal scale travels per stage
-const INERTIA = 0.13     // fraction of the gap the dial closes per 60fps frame
+const READING = '(prefers-reduced-motion: reduce), (max-height: 600px)'
+const INERTIA = 0.19     // fraction of the gap the dial closes per 60fps frame
 const DETENTS = true     // let the drum settle onto the nearest stage at rest
 const DEV_DIGITS = '०१२३४५६७८९'
 // One moon, for the whole page. It starts as a hair of a new moon over the
@@ -88,6 +89,13 @@ export default function Philosophy() {
   const scaleRef = useRef(null)
   const lensIndexRef = useRef(null)
   const moonRef = useRef(null)
+  const [reading, setReading] = useState(() => matchMedia(READING).matches)
+  useEffect(() => {
+    const query = matchMedia(READING)
+    const change = () => setReading(query.matches)
+    query.addEventListener('change', change)
+    return () => query.removeEventListener('change', change)
+  }, [])
   const statementRef = useRef(null)
   const markRef = useRef(null)
   const practiceRef = useRef(null)
@@ -125,6 +133,7 @@ export default function Philosophy() {
   }, [])
 
   useEffect(() => {
+    if (reading) return
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     // Everything the loop mutates lives here rather than in state: none of it
@@ -149,16 +158,10 @@ export default function Philosophy() {
     // Frame-rate independent damping: `rate` is the fraction closed per 60fps frame.
     const damp = (rate, dt) => 1 - Math.pow(1 - rate, dt * 60)
 
-    // Where the page sits within the 320vh track, expressed as a stage index.
-    // Read every frame rather than on scroll events, so it stays correct no
-    // matter how Lenis drives the scroll position.
+    // Use the same geometry as the moon. No layout reads on a scroll.
     const measure = () => {
-      const track = trackRef.current
-      if (!track) return
-      const rect = track.getBoundingClientRect()
-      const total = Math.max(1, rect.height - window.innerHeight)
-      const p = Math.min(1, Math.max(0, -rect.top / total))
-      target = p * (STAGES.length - 1)
+      const progress = (window.scrollY - layout.dialStart) / (layout.dialEnd - layout.dialStart)
+      target = Math.min(1, Math.max(0, progress)) * (STAGES.length - 1)
     }
 
     // Where the moon's stretches of page start, as scroll offsets: the centre of
@@ -430,25 +433,15 @@ export default function Philosophy() {
         const copies = copyRef.current ? copyRef.current.querySelectorAll('.ph-copy-item') : []
         copies.forEach((el, i) => {
           const on = i === ci
-          if (reduced) {
-            el.style.opacity = on ? '1' : '0'
-            return
-          }
-          // The outgoing stage leaves faster than the incoming one arrives, so
-          // the two never sit at half strength together.
-          gsap.to(el, {
-            opacity: on ? 1 : 0,
-            duration: on ? 0.45 : 0.22,
-            ease: on ? 'power2.out' : 'power1.in',
-            overwrite: 'auto'
+          // Retire old type immediately. Two paragraphs sharing a cell
+          // must never be legible at the same time, even on a fast reversal.
+          gsap.killTweensOf(el)
+          el.style.visibility = on ? 'visible' : 'hidden'
+          if (!on) return
+          if (reduced) gsap.set(el, { opacity: 1, y: 0 })
+          else gsap.fromTo(el, { opacity: 0.45, y: 5 }, {
+            opacity: 1, y: 0, duration: 0.24, ease: 'power2.out',
           })
-          if (on) {
-            gsap.fromTo(
-              el.querySelectorAll('.ph-copy-body'),
-              { y: 12, opacity: 0 },
-              { y: 0, opacity: 1, duration: 0.55, stagger: 0.07, ease: 'power3.out', overwrite: 'auto' }
-            )
-          }
         })
         // The index catching a stop: a short flare on the caret, like a lens
         // clicking into a detent.
@@ -463,6 +456,7 @@ export default function Philosophy() {
       }
     }
 
+    let previousY = NaN
     const loop = (now) => {
       const t = now || performance.now()
       const dt = Math.min(0.05, Math.max(0.001, (t - (lastT || t)) / 1000))
@@ -490,14 +484,18 @@ export default function Philosophy() {
       if (Math.abs(goal - idx) < 0.0002) idx = goal
       vel = idx - prev
       paintTorch(dt)
-      paintGlyph(dt)
-      paint()
+      const y = window.scrollY
+      const visible = y > layout.dialStart - innerHeight && y < layout.dialEnd + innerHeight
+      if (visible) paintGlyph(dt)
+      if (y !== previousY || idx !== prev) paint()
+      previousY = y
       rafId = requestAnimationFrame(loop)
     }
 
     const onGlyphMove = (e) => {
       const gc = glyphRef.current
       if (!gc) return
+      if (window.scrollY < layout.dialStart - innerHeight || window.scrollY > layout.dialEnd + innerHeight) return
       const r = gc.getBoundingClientRect()
       ptr.x = e.clientX - r.left
       ptr.y = e.clientY - r.top
@@ -541,8 +539,12 @@ export default function Philosophy() {
     measureLayout()
     let layoutFrame = 0
     const remeasure = () => {
+      if (cancelled) return
       cancelAnimationFrame(layoutFrame)
-      layoutFrame = requestAnimationFrame(measureLayout)
+      layoutFrame = requestAnimationFrame(() => {
+        previousY = NaN
+        measureLayout()
+      })
     }
     window.addEventListener('resize', remeasure)
     const heightWatch = typeof ResizeObserver === 'function' ? new ResizeObserver(remeasure) : null
@@ -565,7 +567,7 @@ export default function Philosophy() {
       }
       parts = []
     }
-  }, [])
+  }, [reading])
 
   return (
     <div className="ph">
@@ -588,7 +590,7 @@ export default function Philosophy() {
       </div>
 
       {/* One moon for the whole page, fixed in place; the loop below turns it. */}
-      <Moon ref={moonRef} className="ph-moon--page" phase={0.02} />
+      {!reading && <Moon ref={moonRef} className="ph-moon--page" phase={0.02} />}
 
       <SiteNav />
 
@@ -658,7 +660,7 @@ export default function Philosophy() {
         </div>
       </section>
 
-      <section className="ph-dial-track" id="dial" ref={trackRef}>
+      <section className="ph-dial-track" id="dial" ref={trackRef} aria-hidden="true">
         <div className="ph-dial-stage">
           <div className="ph-dial-glow" aria-hidden="true" />
           <canvas className="ph-glyph" ref={glyphRef} aria-hidden="true" />
@@ -711,7 +713,7 @@ export default function Philosophy() {
 
       {/* The dial is aria-hidden — decorative — so the stages are also spelled
           out here in document order for screen readers and for no-JS. */}
-      <ul className="visually-hidden">
+      <ul className="ph-stages visually-hidden">
         {STAGES.map((stage) => (
           <li key={stage.label}>
             <strong>{stage.label}.</strong> {stage.body}
@@ -720,18 +722,18 @@ export default function Philosophy() {
       </ul>
 
       <section className="ph-mark" ref={markRef}>
-        <div className="ph-mark-photo" aria-hidden="true" style={{ backgroundImage: `url(${markBandImg})` }} />
+        <img className="ph-mark-photo" alt="" loading="lazy" decoding="async" src={markBandImg} />
         <div className="ph-mark-scrim" aria-hidden="true" />
         <div className="ph-mark-band">
           <span className="ph-mark-text">with resilience. with</span>
           <div className="ph-mark-logo">
-            <img src={markLogo} alt="greenhueblues" />
+            <img loading="lazy" decoding="async" src={markLogo} alt="greenhueblues" />
           </div>
         </div>
       </section>
 
       <section className="ph-practice" ref={practiceRef}>
-        <div className="ph-practice-photo" aria-hidden="true" style={{ backgroundImage: `url(${practiceImg})` }} />
+        <img className="ph-practice-photo" alt="" loading="lazy" decoding="async" src={practiceImg} />
         <div className="ph-practice-scrim" aria-hidden="true" />
         <div className="ph-practice-blur" aria-hidden="true" />
         <div className="inner">

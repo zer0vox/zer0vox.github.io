@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -123,6 +123,25 @@ function scriptsFirst() {
   }
 }
 
+// Match the picture sources on direct visits. The HTML parser can start
+// the right image before React and the route chunk have finished loading.
+function routePreloads(path, files) {
+  const image = name => {
+    const file = files.find(f => f.startsWith(name + '-') && f.endsWith('.webp'))
+    if (!file) throw new Error(`Missing hero image: ${name}`)
+    return '/assets/' + file
+  }
+  const link = '<link rel="preload" as="image" fetchpriority="high"'
+  if (path === 'philosophy') return `${link} href="${image('hero-ridgeline')}">`
+  const sources = (shape, widths) => widths
+    .map(w => `${image('hero-orbit-' + shape + '-' + w)} ${w}w`).join(', ')
+  return [
+    `${link} media="(max-aspect-ratio: 9/10)" imagesrcset="${sources('tall', [600, 720])}" imagesizes="(max-aspect-ratio: 1/2) 50vh, 100vw">`,
+    `${link} media="(aspect-ratio > 9/10) and (height <= 500px) and (orientation: landscape)" imagesrcset="${sources('wide', [1280, 1920])}" imagesizes="100vw">`,
+    `${link} media="(aspect-ratio > 9/10) and (height > 500px), (aspect-ratio > 9/10) and (orientation: portrait)" imagesrcset="${sources('wide', [1280, 1920, 2560])}" imagesizes="(max-aspect-ratio: 43/25) 172vh, 100vw">`
+  ].join('\n    ')
+}
+
 // GitHub Pages serves 404.html for any path it has no file for. Shipping a copy
 // of index.html under that name lets a real route like /philosophy survive a
 // hard refresh or a shared link: the SPA boots and the router reads the URL,
@@ -148,9 +167,16 @@ function githubPagesRoutes() {
 
       copyFileSync(index, resolve(outDir, '404.html'))
 
+      const files = readdirSync(resolve(outDir, 'assets')).sort()
+      const assets = files.filter(f => /-[\w-]{8}\.(?:js|css|webp|svg|png|woff2|glb)$/.test(f))
+        .map(f => '/assets/' + f)
+      const worker = readFileSync(resolve('scripts/asset-worker.js'), 'utf8')
+      writeFileSync(resolve(outDir, 'sw.js'), worker.replace('/* build assets */ []', JSON.stringify(assets)))
+
       const html = readFileSync(index, 'utf8')
       for (const route of ROUTES) {
-        const page = pageFor(html, route)
+        const page = pageFor(html, route).replace('<link rel="preload" href="/fonts/',
+          tag => routePreloads(route.path, files) + '\n    ' + tag)
 
         // Written twice on purpose. GitHub Pages serves `<name>.html` directly
         // for an extensionless `/<name>`, but for `/<name>` matching a

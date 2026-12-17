@@ -4,7 +4,7 @@ import { scrollToOffset } from '../../shared/scroll/lenis.js'
 import { EXPERIENCE } from './domain/experience.js'
 
 // The Experience section: a scroll-scrubbed 3D timeline that closes the About
-// page, after the Stack marquee and before the footer. The copy lives in
+// page, after the Stack list and before the footer. The copy lives in
 // domain/experience.js; the helix lives in ExperienceScene.jsx; this file is
 // the part that reads the scroll, decides which chapter is current, and draws
 // everything a person actually reads.
@@ -32,10 +32,12 @@ const damp = (rate, dt) => 1 - Math.pow(1 - rate, dt * 60)
 // decided once at mount — this is not worth re-deciding mid-scroll.
 function canTellTheStory() {
   if (typeof window === 'undefined') return false
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) return false
   try {
     const probe = document.createElement('canvas')
-    return Boolean(probe.getContext('webgl2') || probe.getContext('webgl'))
+    const gl = probe.getContext('webgl2')
+    gl?.getExtension('WEBGL_lose_context')?.loseContext()
+    return Boolean(gl)
   } catch {
     return false
   }
@@ -53,7 +55,6 @@ function ExperienceStory({ entries }) {
 
   const trackRef = useRef(null)
   const easedRef = useRef(0)
-  const liveRef = useRef(false)
 
   const [active, setActive] = useState(0)
   const [live, setLive] = useState(false)
@@ -78,7 +79,6 @@ function ExperienceStory({ entries }) {
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        liveRef.current = entry.isIntersecting
         setLive(entry.isIntersecting)
         // One-way: once the chunk is in, keep the scene mounted so scrolling
         // back up does not tear down and rebuild the WebGL context.
@@ -91,6 +91,7 @@ function ExperienceStory({ entries }) {
   }, [])
 
   useEffect(() => {
+    if (!live) return
     let rafId = 0
     let lastT = 0
     let settled = false
@@ -99,7 +100,7 @@ function ExperienceStory({ entries }) {
     const loop = (now) => {
       rafId = requestAnimationFrame(loop)
       const track = trackRef.current
-      if (!track || !liveRef.current) {
+      if (!track) {
         lastT = now
         return
       }
@@ -130,7 +131,7 @@ function ExperienceStory({ entries }) {
 
     rafId = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(rafId)
-  }, [last])
+  }, [last, live])
 
   const goTo = useCallback(
     (index) => {

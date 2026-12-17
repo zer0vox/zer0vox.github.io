@@ -48,3 +48,23 @@ requestAnimationFrame(() => {
     setTimeout(() => boot.remove(), 700)
   })
 })
+
+// GitHub Pages controls HTTP cache headers. Only immutable build assets
+// participate in the longer-lived browser cache. Storage is optional.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  const register = async () => {
+    try {
+      await navigator.serviceWorker.register('/sw.js')
+      if (navigator.serviceWorker.controller) return
+      const { active } = await navigator.serviceWorker.ready
+      const paths = performance.getEntriesByType('resource')
+        .filter(entry => entry.name.startsWith(location.origin + '/assets/'))
+        .map(entry => new URL(entry.name).pathname)
+      active.postMessage({ type: 'warm', paths })
+    } catch {
+      // The browser's own HTTP cache remains available without a worker.
+    }
+  }
+  if (document.readyState === 'complete') register()
+  else window.addEventListener('load', register, { once: true })
+}

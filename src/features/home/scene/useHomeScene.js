@@ -32,11 +32,11 @@ const PAUSE_DARK = 0.002
 const SNAP = 1e-4
 // Every channel this close to its target for two frames: nothing is moving.
 const SETTLED = 1e-3
-const SCRUB = 0.6
+const SCRUB = 0.24
 // The gate: a fast close when a jump lands somewhere that needs another
 // station, and a slow open over the fresh bake.
 const GATE_CLOSE = 0.15
-const GATE_OPEN = 0.5
+const GATE_OPEN = 0.32
 // What each station poster already carries of the page's exposure (its grade
 // over the live 1.12), so poster mode does not darken it twice.
 const POSTER_EXPOSURE = { hero: 1, ring: 1, orbit: 0.88, stars: 0.8, corona: 1, lit: 1.06 }
@@ -67,8 +67,7 @@ function stationEdge(name, y, m) {
 
 /**
  * Drives the home page: the black hole layer (BlackHoleHero's handle) and the
- * scrubbed type, from the scroll position. The carousel turns on its own
- * (autoplay); the scene only asks it where its front card sits, to put the
+ * scrubbed type, from the scroll position. The scene asks the carousel where its front card sits, to put the
  * orbit station behind it. Returns the callbacks Home hands to those
  * components and the root ref the scene finds its sections under.
  */
@@ -311,13 +310,9 @@ function createScrollScene(root) {
   let flowTo = null
   let flowTarget = 1
   let posterCount = -1
-  // The carousel's shader compiles well before the products, once the hero is
-  // up and has had a moment to itself, or as soon as the fall starts.
+  // Compile the carousel shader as the visitor leaves the hero.
   let warmed = false
-  let warmCall = null
   const warm = () => {
-    warmCall?.kill()
-    warmCall = null
     if (warmed || !carousel) return
     warmed = true
     // Idle time: making the context is main-thread work.
@@ -335,7 +330,11 @@ function createScrollScene(root) {
     lenis = next
   })
 
-  const measure = () => measurePage(els, m, carousel)
+  let lastY = NaN
+  const measure = () => {
+    lastY = NaN
+    measurePage(els, m, carousel)
+  }
   measure()
 
   // ── Station changes ──
@@ -521,6 +520,12 @@ function createScrollScene(root) {
     if (destroyed) return
     const dt = Math.min(Math.max(deltaMs, 0) / 1000, 0.1)
     const y = window.scrollY
+    // A settled poster has no time-driven lighting. Wake on motion, a
+    // remeasure or late station images, without polling the style system.
+    if (handle?.mode === 'poster' && y === lastY && settled > 2 &&
+        posterCount === Object.keys(handle.posters).length && !gateTween && !pending &&
+        (!carousel || warmed || y < 0.2 * m.m1)) return
+    lastY = y
     target = computeScene(y, m, m.portrait)
     // Past a cut, the frame on screen is still the last station's until the
     // new one is baked: keep lighting it as that station leaves it (dark),
@@ -537,10 +542,10 @@ function createScrollScene(root) {
       let x = v[k]
       if (x === undefined) x = t
       else if (k === 'Z') {
-        x = smoothLog(x, t, dt)
+        x = smoothLog(x, t, dt, 0.09)
         if (Math.abs(Math.log(x / t)) < SNAP) x = t
       } else {
-        x = smooth(x, t, dt)
+        x = smooth(x, t, dt, 0.09)
         if (Math.abs(x - t) < SNAP) x = t
       }
       if (Math.abs(x - t) > SETTLED) still = false
@@ -644,6 +649,10 @@ function createScrollScene(root) {
   ScrollTrigger.addEventListener('refresh', onRefresh)
   document.fonts?.ready?.then(() => !destroyed && ScrollTrigger.refresh())
 
+  // A failed WebGL setup swaps a fixed stage for a flowing list. Its
+  // measured height also changes on zoom and when the caption wraps.
+  const spreadWatch = new ResizeObserver(() => ScrollTrigger.refresh())
+  spreadWatch.observe(els.spread)
   gsap.ticker.add(tick)
 
   // ── Dev ──
@@ -694,8 +703,6 @@ function createScrollScene(root) {
       gate.v = 1
       flowTarget = 1
       flowTo = next.mode === 'gpu' ? gsap.quickTo(next.params, 'flow', { duration: 0.8, ease: 'power3.out' }) : null
-      warmCall?.kill()
-      if (!warmed) warmCall = gsap.delayedCall(2.5, warm)
       // Start from where the page is, not from the top.
       const y = window.scrollY
       target = computeScene(y, m, m.portrait)
@@ -723,11 +730,11 @@ function createScrollScene(root) {
     // Mounted (or gone): the front card's place may have changed.
     carousel(next) {
       carousel = next
-      if (next && handle && !warmed && !warmCall) warmCall = gsap.delayedCall(2.5, warm)
       ScrollTrigger.refresh()
     },
     destroy() {
       destroyed = true
+      spreadWatch.disconnect()
       gsap.ticker.remove(tick)
       ScrollTrigger.removeEventListener('refreshInit', onRefreshInit)
       ScrollTrigger.removeEventListener('refresh', onRefresh)
@@ -736,7 +743,6 @@ function createScrollScene(root) {
         t.kill()
       })
       gateTween?.kill()
-      warmCall?.kill()
       signalOff()
       unLenis()
       hudOff()
@@ -765,7 +771,7 @@ function createScrollScene(root) {
 // once per visit to the footer: leaving the footer altogether resets it.
 
 // One Morse unit, in seconds: the whole name takes about 3.8 s.
-const MORSE_UNIT = 0.036
+const MORSE_UNIT = 0.019
 
 function createSignal(footer) {
   const code = footer.querySelector('.word-code')
@@ -792,7 +798,7 @@ function createSignal(footer) {
   })
   t += 7 * MORSE_UNIT
   tl.to(code, { opacity: 0, duration: 0.5, ease: 'power1.in' }, t)
-  tl.to(footer, { '--fill': '100%', duration: 1.3, ease: 'power2.out' }, t + 0.15)
+  tl.to(footer, { '--fill': '100%', duration: 0.82, ease: 'power2.out' }, t + 0.15)
 
   const reset = () => {
     tl.pause(0)

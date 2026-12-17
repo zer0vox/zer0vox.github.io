@@ -64,11 +64,10 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 //            toward the photograph it was before someone saved it as pal8.
 //            Do NOT use on images whose fine detail is the content.
 const TARGETS = [
-  // About hero: the photograph, painted at `max(150%, 180vh) auto`. The
-  // alpenglow layer over it is cut from the master by
-  // scripts/build-hero-layers.mjs, and the sky mask and night sky are SVG
-  // generated in src/features/about/heroSky.js, so none of those are here.
-  { src: 'src/assets/about/mountain-photo.jpg', width: 2560, quality: 76 },
+  // About hero and the about-story horizon: not here. Both are cut and graded
+  // from one NASA master (models-src/iss073e0830977.jpg, gitignored) by
+  // scripts/build-hero-orbit.mjs, and the spacecraft's stills are rendered by
+  // scripts/render-spacecraft-poster.mjs.
   // Meet the man — the portrait. 840 is 2x the 420px frame it is displayed in.
   // The conversion lives here rather than in CSS so the asset is genuinely
   // black and white: a filter: grayscale(1) still ships every colour byte, and

@@ -110,7 +110,7 @@ export default function BlackHoleHero({ onReady }) {
 
   useEffect(() => {
     if (mode !== 'poster' || !STATION_POSTERS.length) return undefined
-    const events = ['scroll', 'wheel', 'touchmove', 'keydown']
+    const events = ['scroll', 'wheel', 'touchmove']
     let frame = 0
     const off = () => events.forEach((type) => window.removeEventListener(type, show))
     function show() {
@@ -148,7 +148,7 @@ export default function BlackHoleHero({ onReady }) {
         tween = gsap.to(layer, { opacity: 1, duration: reduce ? 0 : 0.6, ease: 'power2.inOut' })
         return
       }
-      tween = gsap.fromTo(layer, { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 2.6, ease: 'expo.out' })
+      tween = gsap.fromTo(layer, { opacity: 0, scale: 1.035 }, { opacity: 1, scale: 1, duration: 1.05, ease: 'expo.out' })
     })
     return () => {
       cancelled = true

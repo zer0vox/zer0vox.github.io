@@ -2,7 +2,8 @@
    minus the Three.js MandaapX logo-story (deferred; see the note in
    About.jsx). Reuses site tokens from index.css. */
 
-/* Mountain hero — pinned day-to-night parallax reveal, scroll-scrubbed. ---- */
+/* Hero: Earth's night limb from the ISS, and the spacecraft leaving over it.
+   Pinned while the scroll sends the ship away (AboutHero.jsx, hero/). ------ */
 
 .hero-wrap {
   position: relative;
@@ -23,34 +24,6 @@
   z-index: 0;
   background: var(--bg);
   overflow: hidden;
-  /* Read by every layer in AboutHero.jsx that is cut from the 4:3 frame: the
-     photo, the alpenglow, the night's sky mask and sky, and the stars. They
-     must share these to the pixel -- change them here, never on an individual
-     layer.
-
-     The size was `150% auto`: 1.5x the CONTAINER WIDTH, height following the
-     4:3 frame. On a landscape window that comfortably overshoots the screen, but
-     on a portrait phone it resolves to 585x439 against an 844px-tall viewport,
-     so the artwork stopped about 40% down and the rest of the hero was flat
-     #0d0d0d. The max() adds a height-derived floor so the frame is sized by
-     whichever axis is actually starved: 180vh clears 100vh of stage, the -24vw
-     position offset and the 78px of parallax travel, with margin, down to 320px.
-     The two terms cross at an aspect ratio of 6:5, so every landscape viewport
-     keeps the authored 150% exactly and the desktop composition does not move. */
-  --hero-bg-pos: 26% -24vw;
-  --hero-bg-size: max(150%, 180vh) auto;
-  /* Held back until AboutHero has both rasters, the photo and the alpenglow
-     (see the `data-hero-ready` note there). They arrive independently;
-     painting the frame before the last one lands shows lit summits with no
-     mountain behind them, or a photo that brightens when its glow arrives.
-     Long enough to be a dissolve rather than a switch, so it lands underneath
-     the loader's own fade rather than after it. */
-  opacity: 0;
-  transition: opacity .8s var(--ease);
-}
-
-.hero-wrap[data-hero-ready] .hero-stage {
-  opacity: 1;
 }
 
 .hero-spacer {
@@ -58,107 +31,95 @@
   pointer-events: none;
 }
 
-/* The photograph and everything cut from it. One element carries the parallax,
-   so the layers inside can never drift apart; 168% leaves room for the drift. */
-.hero-frame {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 168%;
-  will-change: transform;
-}
-
-.hero-layer {
-  position: absolute;
-  inset: 0;
-}
-
-/* Every layer that is a piece of the 4:3 frame (images set inline). */
-.hero-photo,
-.hero-glow,
-.hero-sky,
-.hero-stars {
-  background-position: var(--hero-bg-pos);
-  background-size: var(--hero-bg-size);
-  background-repeat: no-repeat;
-}
-
-.hero-photo {
-  background-color: var(--bg);
-  filter: brightness(1) contrast(1.05) saturate(1.06);
-}
-
-/* Stage-height, not frame-height: it only has to hold the nav and the
-   standfirst off the bright evening sky. */
-.hero-scrim {
-  bottom: auto;
-  height: calc(100% / 1.68);
-  background: linear-gradient(180deg, rgba(11, 21, 36, .6) 0%, rgba(11, 21, 36, .5) 30%, rgba(11, 21, 36, .34) 46%, rgba(11, 21, 36, .1) 70%, rgba(11, 21, 36, 0) 100%);
-}
-
-.hero-nighttint {
-  background-image: linear-gradient(180deg, rgba(6, 10, 20, .62) 0%, rgba(6, 10, 20, .86) 45%, rgba(4, 7, 14, .95) 100%);
-  opacity: 0;
-  will-change: opacity;
-}
-
-/* The lit summits, screen-blended: black in the file adds nothing. */
-.hero-glow {
-  opacity: .35;
-  mix-blend-mode: screen;
-  will-change: opacity;
-}
-
-/* Night, clipped to the sky above the ridgeline (mask image set inline). */
-.hero-night {
-  -webkit-mask-position: var(--hero-bg-pos);
-  mask-position: var(--hero-bg-pos);
-  -webkit-mask-size: var(--hero-bg-size);
-  mask-size: var(--hero-bg-size);
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-}
-
-/* The earth's shadow: a soft edge that rises while the sky inside it holds
-   still (the two transforms cancel). The resting values are the day state,
-   which is also what reduced motion keeps. */
-.hero-sweep {
-  --edge: 26vh;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, rgba(0, 0, 0, .1) calc(var(--edge) * .25), rgba(0, 0, 0, .5) calc(var(--edge) * .5), rgba(0, 0, 0, .9) calc(var(--edge) * .75), #000 var(--edge));
-  mask-image: linear-gradient(180deg, transparent 0, rgba(0, 0, 0, .1) calc(var(--edge) * .25), rgba(0, 0, 0, .5) calc(var(--edge) * .5), rgba(0, 0, 0, .9) calc(var(--edge) * .75), #000 var(--edge));
-  transform: translateY(60%);
-  will-change: transform;
-}
-
-.hero-sky {
-  background-color: #05070e;
-  transform: translateY(-60%);
-  will-change: transform;
-}
-
-.hero-stars {
-  opacity: 0;
-  will-change: opacity;
-}
-
-.hero-overlay {
+/* The photograph: one picture, painted by the browser as soon as it arrives,
+   with nothing held back behind it. The cut (wide or tall) comes from the
+   <picture>'s media queries; the framing here has to match LAYOUTS in
+   hero/shipLayout.js, which places the ship through the photo's own lens. */
+.hero-photo img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
+  object-fit: cover;
+  object-position: 50% 50%;
 }
 
-.hero-cue {
-  fill: rgba(var(--fg-rgb), .85);
+/* Holds the nav and the standfirst off the brightest stars. */
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(var(--bg-rgb), .55) 0%, rgba(var(--bg-rgb), .28) 22%, rgba(var(--bg-rgb), 0) 45%);
+  pointer-events: none;
+}
+
+/* The spacecraft. The still is placed and moved from SpacecraftLayer.jsx
+   (left, top, width and the scroll transform, all inline); the canvas fills
+   the stage and fades in over it on its first frame. */
+.hero-ship {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hero-ship-still {
+  position: absolute;
+  display: block;
+  height: auto;
+  max-width: none;
+  user-select: none;
+  will-change: transform;
+  transition: opacity .5s var(--ease);
+}
+
+.hero-ship-still[data-off] {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .5s var(--ease), visibility 0s linear .5s;
+}
+
+.hero-ship-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity .8s var(--ease);
+}
+
+.hero-ship-canvas[data-on] {
+  opacity: 1;
 }
 
 .hero-arrowbtn {
-  cursor: pointer;
+  position: absolute;
+  bottom: max(8svh, env(safe-area-inset-bottom));
+  left: calc(50% - 24px);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 52px;
+  color: var(--fg);
+  filter: drop-shadow(0 2px 3px var(--bg));
+}
+
+.hero-cue {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-cue { transition: transform .24s var(--ease); }
+  .hero-arrowbtn:is(:hover, :focus-visible) .hero-cue { transform: translateY(4px); }
 }
 
 .hero-appear {
+  margin: 0;
+  font-weight: 400;
+  text-shadow: 0 2px 4px var(--bg);
   font-size: clamp(15px, 2.9vw, 26px);
   line-height: 1;
   font-family: var(--mono);
@@ -166,25 +127,25 @@
   letter-spacing: -.01em;
   position: absolute;
   left: clamp(16px, 8.9vw, 81px);
-  /* 287px is the authored position and stays exact on any viewport taller than
-     407px; the calc only takes over on short ones -- landscape phones -- where a
-     fixed offset put the hero's only copy below the fold. */
-  top: min(287px, calc(100vh - 120px));
+  top: clamp(84px, 23svh, 287px);
   color: var(--fg);
   display: flex;
   align-items: baseline;
   gap: .42em;
   flex-wrap: wrap;
   white-space: normal;
-  max-width: calc(100vw - 2rem);
+  max-width: 82vw;
 }
 
-/* Short landscape windows (a phone on its side, or any short, wide frame): the
-   frame is sized by the width there, so the lit peaks stand in the lower half
-   of the screen and rise further as the frame drifts up, straight through the
-   bottom-anchored line above. Up in the clear sky, under the nav, it stays off
-   them for the whole scroll. */
+/* Short landscape windows (a phone on its side, or any short, wide frame):
+   the photo is sized by the width there and pinned to its top edge, so the
+   sky is all above the limb, and the line sits up in it, under the nav. Same
+   query as SHORT_QUERY in hero/shipLayout.js. */
 @media (orientation: landscape) and (max-height: 500px) {
+  .hero-photo img {
+    object-position: 50% 0;
+  }
+
   .hero-appear {
     top: 36vh;
   }
@@ -201,6 +162,14 @@
   .hero-spacer {
     display: none;
   }
+}
+
+/* The shared footer is translucent (index.css), and on this page the fixed
+   stage is what is behind it: the globe's bright cloud, right through the
+   footer's link rows. Held to a whisper here, so the page ends on a faint
+   echo of the hero rather than a second one. */
+.about-page footer {
+  background: rgba(var(--bg-rgb), .93);
 }
 
 /* Meet the man — bio + portrait. -------------------------------------------- */
@@ -373,10 +342,78 @@
 /* The name — why greenhueblues. --------------------------------------------- */
 
 .about-story {
+  /* Room under the copy for the horizon, and under that for its credit. */
+  --horizon: clamp(130px, 15vw, 240px);
+  --credit-room: clamp(48px, calc(90px - 3vw), 72px);
   position: relative;
   z-index: 2;
+  isolation: isolate;
   background: var(--bg);
-  padding-block: clamp(72px, 8vw, 120px);
+  padding-block: clamp(72px, 8vw, 120px) calc(var(--horizon) + var(--credit-room) + clamp(24px, 3vw, 48px));
+}
+
+/* The hero's Earth, as this section's horizon: the crest of the globe with
+   its airglow line, green (Earth, grounded) meeting the dark (limitless)
+   along a line of light. Cut from the hero's own picture by
+   scripts/build-hero-orbit.mjs. Masked top and bottom, so only the crest
+   shows and no star sits behind the copy, and at both ends, so the arc never
+   stops at an edge. */
+.about-story-horizon {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  bottom: var(--credit-room);
+  height: var(--horizon);
+  opacity: .7;
+  pointer-events: none;
+  -webkit-mask-image:
+    linear-gradient(180deg, transparent 0, transparent 6%, #000 18%, #000 40%, transparent 100%),
+    linear-gradient(90deg, transparent 0, #000 12%, #000 88%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(180deg, transparent 0, transparent 6%, #000 18%, #000 40%, transparent 100%),
+    linear-gradient(90deg, transparent 0, #000 12%, #000 88%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.about-story-horizon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+
+/* The credit for the hero's sky and Earth, in the same voice as the
+   Experience model credits. It sits here, under the horizon cut from the
+   same picture, rather than on the hero. */
+.about-story-credit {
+  position: absolute;
+  left: var(--pad-x);
+  right: var(--pad-x);
+  bottom: clamp(14px, 2vw, 22px);
+  margin: 0 0 0 auto;
+  max-width: 100ch;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: .02em;
+  text-align: right;
+  color: rgba(var(--fg-rgb), .55);
+}
+
+.about-story-credit a {
+  color: rgba(var(--fg-rgb), .75);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-color: rgba(var(--fg-rgb), .22);
+}
+
+.about-story-credit a:hover,
+.about-story-credit a:focus-visible {
+  color: var(--fg);
+  text-decoration-color: currentColor;
 }
 
 /* `minmax(340px, 1fr)` cannot go below 340px, so on any viewport under 372px the
@@ -426,19 +463,11 @@
 }
 
 .about-story-body .about-story-pull {
-  padding-left: 20px;
-  border-left: 2px solid;
-  border-image: linear-gradient(180deg, var(--accent-green), var(--accent)) 1;
+  font-weight: 500;
   color: var(--fg);
 }
 
-/* Stack — an infinite-scroll marquee of tools. ------------------------------ */
-
-@keyframes ghb-marq {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-50%, 0, 0); }
-}
-
+/* Stack */
 .stack {
   position: relative;
   z-index: 2;
@@ -447,166 +476,39 @@
   overflow: hidden;
 }
 
-.stack-mask {
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
-}
-
+/* Keep the entire stack in view, including on touch and reduced motion.
+   Each name stays next to its mark, with no moving hover targets. */
 .stack-track {
   display: flex;
-  align-items: center;
-  gap: clamp(44px, 4.6vw, 84px);
-  width: max-content;
-  /* Room for what hangs outside the 28px row: the hover name below each item
-     and the glow's bleed above it. The mask on .stack-mask only covers this
-     box, so anything past it is masked away rather than clipped visibly. */
-  padding-block: 26px;
-  animation: ghb-marq 60s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .stack-track { animation: none; }
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 26px clamp(22px, 3.2vw, 54px);
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0;
 }
 
 .stack-item {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  flex: none;
-  height: 28px;
-  /* The marks are drawn in currentColor. */
-  color: var(--fg);
-  white-space: nowrap;
-  position: relative;
-  isolation: isolate;
+  gap: 9px;
+  color: var(--fg-mute);
+  font-size: 15px;
 }
 
-/* Every mark's viewBox is a square fitted to the mark itself (stackMarks.js),
-   so one box size sizes and centres them all alike. */
 .stack-logo {
-  width: 26px;
-  height: 26px;
-  opacity: .68;
-  transition: opacity .35s var(--ease);
+  width: 23px;
+  height: 23px;
+  color: var(--fg);
 }
 
-.stack-item:hover .stack-logo { opacity: .95; }
-
-/* Iridescence — one `filter` per stop so the parts compose instead of
-   overriding, same approach as heroFlameFlicker in index.css. The shadows are
-   cast off the mark's own alpha, so the shine follows the glyph rather than
-   lighting a box around it, and the two accents trade dominance across the
-   cycle to read as a shifting green-to-blue sheen. */
-@keyframes ghb-iridesce {
-  0%, 100% {
-    filter:
-      drop-shadow(0 0 5px rgba(var(--green-rgb), .45))
-      drop-shadow(0 0 14px rgba(var(--blue-rgb), .3))
-      hue-rotate(0deg);
+@media (max-width: 540px) {
+  .stack-track {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 16px;
   }
-  50% {
-    filter:
-      drop-shadow(0 0 6px rgba(var(--blue-rgb), .48))
-      drop-shadow(0 0 16px rgba(var(--green-rgb), .28))
-      hue-rotate(-16deg);
-  }
-}
-
-.stack-item:hover .stack-logo { animation: ghb-iridesce 3.6s var(--ease) infinite; }
-
-/* The name. Absolutely positioned so revealing it never reflows the track —
-   an in-flow label would shove every logo after it sideways mid-scroll. */
-.stack-name {
-  position: absolute;
-  top: calc(100% + 9px);
-  left: 50%;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  line-height: 1;
-  white-space: nowrap;
-  color: var(--accent);
-  opacity: 0;
-  transform: translateX(-50%) translateY(3px);
-  transition: opacity .35s var(--ease), transform .35s var(--ease);
-  pointer-events: none;
-}
-
-.stack-item:hover .stack-name {
-  opacity: .85;
-  transform: translateX(-50%) translateY(0);
-}
-
-/* On touch screens from 701px up the names are always shown instead: see the
-   (hover: none) block at the end of this section. Below 700px the track's gap
-   shrinks with the viewport while the names do not, so the row is marks only. */
-@media (max-width: 700px) {
-  /* display, not opacity — a tap on a touch device still fires :hover, and the
-     label it would reveal is the one that collides. */
-  .stack-name { display: none; }
-}
-
-/* Hover — the two accents with the teal between them, so
-   overlapping them reads as one green-to-blue field rather than two tints. The
-   isolate/negative-z pair keeps it behind the glyphs; blurred and held at .3 so
-   it stays a wash, not a highlight. */
-.stack-item::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: -20px -22px;
-  border-radius: 999px;
-  background:
-    radial-gradient(circle at 26% 34%, rgba(var(--green-rgb), .55) 0%, rgba(var(--green-rgb), 0) 62%),
-    radial-gradient(circle at 62% 30%, rgba(var(--teal-rgb), .42) 0%, rgba(var(--teal-rgb), 0) 60%),
-    radial-gradient(circle at 70% 74%, rgba(var(--blue-rgb), .48) 0%, rgba(var(--blue-rgb), 0) 66%);
-  filter: blur(18px);
-  opacity: 0;
-  transform: scale(.86);
-  transition: opacity .5s var(--ease), transform .5s var(--ease);
-  pointer-events: none;
-}
-
-.stack-item:hover::before { opacity: .3; transform: scale(1); }
-
-@media (prefers-reduced-motion: reduce) {
-  .stack-item::before,
-  .stack-item:hover::before { transform: none; transition: opacity .2s linear; }
-
-  /* Keep the shine, drop the shimmer — holding the first stop leaves a static
-     green-blue glow instead of a cycling one. */
-  .stack-item:hover .stack-logo { animation-iteration-count: 1; animation-play-state: paused; }
-
-  .stack-name { transition: opacity .2s linear; transform: translateX(-50%); }
-  .stack-item:hover .stack-name { transform: translateX(-50%); }
-}
-
-/* Hover is the only thing that ever identified a tool in this marquee, so on a
-   touch device the whole section was a row of unlabelled logos. With no hover to
-   wait for, show the names outright -- the reveal is the affordance, and without
-   a pointer there is nothing to reveal them with.
-
-   Shown outright, a name goes back into the flow under its mark. Hung free and
-   centred, it was only as far from its neighbours as the marks are, and the
-   track's gap is sized for 26px marks, not for 70 to 90px words: on a tablet
-   or a phone on its side the longer ones ran together ("ETHEREUMREMIX IDE").
-   In the flow each item is as wide as its name, so the gap falls between the
-   names whatever they say. Nothing is revealed here, so there is no reflow to
-   avoid. Last in the section so it also beats the hover and reduced-motion
-   transforms above. */
-@media (hover: none) and (min-width: 701px) {
-  .stack-item {
-    flex-direction: column;
-    gap: 9px;
-    height: auto;
-  }
-
-  .stack-name,
-  .stack-item:hover .stack-name {
-    position: static;
-    opacity: .85;
-    transform: none;
-  }
+  .stack-item { font-size: 14px; }
 }
 
 /* Experience — a scroll-scrubbed 3D timeline. -------------------------------
@@ -839,12 +741,12 @@
   justify-content: center;
   gap: 12px;
   opacity: 0;
-  transform: translateY(16px);
+  transform: translateY(6px);
   pointer-events: none;
-  transition: opacity .45s var(--ease), transform .6s var(--ease);
 }
 
 .xp-card.is-on {
+  transition: opacity .22s var(--ease), transform .28s var(--ease);
   opacity: 1;
   transform: none;
 }

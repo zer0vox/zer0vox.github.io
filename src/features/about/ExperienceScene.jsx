@@ -360,7 +360,7 @@ export default function ExperienceScene({ entries, easedRef, live, onModelSettle
     <Canvas
       className="xp-gl"
       // Parked whenever the section is off-screen. This page also carries the
-      // mountain hero, and neither should pay for the other.
+      // hero's spacecraft, and neither should pay for the other.
       frameloop={live ? 'always' : 'never'}
       dpr={[1, 1.75]}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}

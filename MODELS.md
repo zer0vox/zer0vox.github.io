@@ -106,3 +106,44 @@ black — which on this background is indistinguishable from not loading at all.
 The probe sits on `scene.environment` (`ExperienceScene.jsx`), so the
 trophy's gold inherits it the same way the loaded models do; nothing sets a
 per-material `envMap`.
+
+## The About hero: spacecraft and globe
+
+The About hero's spacecraft is the one model outside the Experience section.
+It is fetched by `src/features/about/hero/shipScene.js`, not by `models.js`,
+and only after the page is idle, on a device that passes the gate in
+`SpacecraftLayer.jsx` (WebGL2, no reduced motion, no Save-Data, enough cores
+and memory). Everyone else, and everyone before it arrives, sees the baked
+stills.
+
+| File | Source | Licence |
+| --- | --- | --- |
+| `spacecraft.glb` (332 KB) | `models-src/Futuristic_Spacecraft_Model.stl`, the 15 MB STL master (300k triangles), gitignored on purpose | **not recorded**: confirm before relying on it |
+
+- **Build:** `npm run build:spacecraft` (`scripts/build-spacecraft.mjs`) reads
+  the STL, turns it to glTF's frame (Y up, nose along -Z, longest side 1),
+  welds and simplifies to 50k triangles with meshoptimizer (normals weighted,
+  so the highlights stay clean), splits normals at a 40 degree crease and
+  meshopt-compresses it. It always starts from the STL; the header lists the
+  flags for trying other budgets without touching the shipped file.
+- **Stills:** `npm run render:spacecraft-poster`
+  (`scripts/render-spacecraft-poster.mjs`) renders the ship at rest, with the
+  live scene's own module and look, once per hero layout (wide, short, tall) at
+  1x and 2x, into `src/assets/about/ship-rest-*.webp`, and writes their boxes to
+  `hero/shipPosters.json`. Re-run it after any change to `LAYOUTS` in
+  `hero/shipLayout.js` or to the look in `shipScene.js`.
+- **Look:** one dark gunmetal hull material (the GLB's is a placeholder) with
+  a little triplanar wear, lit by a cool key, a mist rim, a teal fill and a
+  faint grey earthshine from below, plus a small procedural environment (black
+  space above, the grey globe below, the airglow line between) so the
+  half-metal hull reflects something real. The engine glow is `--blue`.
+
+The globe has no model file. `hero/globe.js` ray-traces a unit sphere in one
+full-screen pass, through the hero photograph's own lens, so its limb is
+exact at any size, and samples one grayscale equirectangular map of the real
+Earth on the photograph's day (`npm run build:earth-maps`, sources in
+README.md). It shares the ship's renderer and canvas; `shipScene.js` draws it
+first, behind the ship. The airglow line is not drawn live: it never changes,
+so it lives only in the picture (`npm run build:hero-orbit` bakes the globe,
+with its airglow, at the live first frame's angle, so the crossfade from the
+picture to the canvas does not jump).
