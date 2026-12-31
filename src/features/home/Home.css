@@ -514,48 +514,15 @@ html:has(.home) {
   opacity: 1;
 }
 
-/* Sized to the footer's own width (100cqi over the name's ~6.9em), so it runs
-   gutter to gutter at every size. Padded so the ascenders and the g's tail
-   sit inside the box the light is painted in; the top margin gives the
-   ascenders' room back, and the tail keeps its own so the line under it
-   clears it. */
+/* Reveal the original chrome artwork after the name's Morse signal. */
 .ftr--home .word {
-  /* Its column too: the Morse line shares this cell, and a row alone would
-     auto-place the name into a new column beside it. */
-  grid-row: 3;
-  grid-column: 1;
-  margin: calc(24px - 0.14em) 0 0;
-  padding: 0.14em 0 0.16em;
-  font-family: var(--display-font);
-  font-optical-sizing: auto;
-  font-weight: 300;
-  font-size: calc(100cqi / 6.9);
-  line-height: 0.8;
-  letter-spacing: -0.035em;
-  white-space: nowrap;
-  color: var(--ink);
+  grid-row: 3; grid-column: 1;
+  margin: 24px 0 0; padding: 0;
 }
-
-/* Filled with light from above, as if lit by the eclipse hanging over it
-   (--fill, played by the scene once the name's Morse has been sent):
-   white-hot at the top, ink, and a champagne lower edge at the fill line. */
-@supports (background-clip: text) or (-webkit-background-clip: text) {
-  .ftr--home .word {
-    color: transparent;
-    background:
-      linear-gradient(
-          180deg,
-          var(--white-hot),
-          var(--ink) 30%,
-          var(--ink) calc(100% - 0.12em),
-          var(--champagne) calc(100% - 0.04em),
-          rgba(227, 210, 181, 0)
-        )
-        0 0 / 100% var(--fill, 0%) no-repeat,
-      linear-gradient(var(--word-ghost, var(--ink-ghost)), var(--word-ghost, var(--ink-ghost)));
-    -webkit-background-clip: text;
-    background-clip: text;
-  }
+.ftr--home .word img {
+  width: 100%; height: min(30svh, 330px);
+  object-fit: contain; object-position: left bottom;
+  clip-path: inset(0 0 calc(100% - var(--fill, 100%)) 0);
 }
 
 /* The name's Morse, sent before the name itself: a line of marks laid in
@@ -614,14 +581,6 @@ html:has(.home) {
     0 0 calc(var(--mark) * 1.5) rgba(245, 242, 234, 0.85),
     0 0 calc(var(--mark) * 5) rgba(227, 210, 181, 0.45);
   transition: none;
-}
-
-/* With motion the name waits unseen behind its code (no ghost), and appears
-   only as the light fills it. */
-@media (prefers-reduced-motion: no-preference) {
-  .home .ftr--home {
-    --word-ghost: rgba(var(--fg-rgb), .22);
-  }
 }
 
 .ftr--home .baseline {

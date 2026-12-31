@@ -308,21 +308,18 @@ anyone who would rather use their own mail. Philosophy and About have no contact
 and end at the footer; the footer's Contact link goes to `/#contact`, and the menu's
 Contact opens the drawer over the current page. Don't add a contact band back to a page.
 
+### Established brand identity
+
+[BRAND.md](BRAND.md) defines the canonical Continuum identity. Use the supplied
+chrome SVG lockup for branding, and the symbol for icons. It replaces previous
+typeset wordmarks and the golden-spiral favicon; preserve its artwork and proportions.
+
 ### Loader (`<LiquidLoader show label />`)
-The one loading state on the site. Full-bleed `--bg` cover at `z-index: 300` with a
-morphing chrome blob, the wordmark, and a mono caption naming what is loading.
-- One material: near-black metal, blue to green specular pools under a
-  `contrast(132%) saturate(118%)` grade, and a sea-blue halo. Don't give it another palette.
-- The pre-React boot screen in `index.html` is a hand copy of it with the colours written
-  out (`--blue-rgb` as `95, 168, 224`; wordmark and caption in the ivory `236, 235, 230`
-  at `.7` and `.52`), because the tokens don't exist yet when it paints. Retune the two
-  together so the boot screen hands over to the loader without a visible change.
-- Enters with an interruptible `opacity` **transition** delayed `.14s`, never a keyframed
-  fade, so a fast load never paints it.
-- Used for the pre-React boot (a standalone copy lives inline in `index.html`), the route
-  `Suspense` fallback in `App.jsx`, the About hero layers, and inline
-  (`.ghb-loader--inline`) for the About experience model. Anything else that makes a
-  visitor wait uses it too.
+The full-screen loading state uses the approved Continuum lockup on `--bg` at
+`z-index: 300`, with a mono caption. Inline loading states use the standalone symbol.
+The pre-React copy in `index.html` and `LiquidLoader` must stay visually aligned.
+Fast loads avoid a flash through a delayed opacity transition; reduced motion
+disables that transition. Keep the chrome gradients intact; do not morph the logo.
 
 ### Section heading
 A real display heading in Zodiak, not a mono label above a rule. Counters, where the
@@ -331,8 +328,7 @@ carousel's form `(01) / 06` in Fragment Mono.
 
 ### Footer
 `footer` on `rgba(var(--bg-rgb), 0.7)` with a `--line` top rule; three link columns
-(mono `13px` `--fg-dim` heads, 18px/500 links); the wordmark set in Zodiak at
-`clamp(64px, 11.5vw, 176px)`.
+(mono `13px` `--fg-dim` heads, 18px/500 links); the approved Continuum lockup displayed at its original aspect ratio.
 
 ---
 

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="186 75 572 572" width="572" height="572" role="img" aria-labelledby="ctm-title" stroke-linejoin="round">
+  <title id="ctm-title">greenhueblues — The Continuum</title>
+  <desc>Interwoven lowercase g in polished silver chrome.</desc>
+  <defs>
+    <linearGradient id="ctm-ear" gradientUnits="userSpaceOnUse" x1="543" y1="128" x2="557" y2="184">
+      <stop offset="0%" stop-color="#657383"/>
+      <stop offset="17%" stop-color="#c3d0e2"/>
+      <stop offset="32%" stop-color="#ffffff"/>
+      <stop offset="39%" stop-color="#f4f8ff"/>
+      <stop offset="60%" stop-color="#8a96ab"/>
+      <stop offset="68%" stop-color="#3d475b"/>
+      <stop offset="80%" stop-color="#969fb0"/>
+      <stop offset="96%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#81889b"/>
+    </linearGradient>
+    <linearGradient id="ctm-upper" gradientUnits="userSpaceOnUse" x1="439" y1="121" x2="496" y2="338">
+      <stop offset="0%" stop-color="#3e475b"/>
+      <stop offset="9%" stop-color="#798397"/>
+      <stop offset="17%" stop-color="#d2daea"/>
+      <stop offset="26%" stop-color="#ffffff"/>
+      <stop offset="31%" stop-color="#f3f7ff"/>
+      <stop offset="43%" stop-color="#a3b1c7"/>
+      <stop offset="52%" stop-color="#4b5366"/>
+      <stop offset="56%" stop-color="#272c39"/>
+      <stop offset="62%" stop-color="#414651"/>
+      <stop offset="73%" stop-color="#9ca7ba"/>
+      <stop offset="80%" stop-color="#e4e9f2"/>
+      <stop offset="86%" stop-color="#ffffff"/>
+      <stop offset="90%" stop-color="#e5e9f3"/>
+      <stop offset="100%" stop-color="#4b556b"/>
+    </linearGradient>
+    <linearGradient id="ctm-fold" gradientUnits="userSpaceOnUse" x1="397" y1="317" x2="416" y2="398">
+      <stop offset="0%" stop-color="#384354"/>
+      <stop offset="18%" stop-color="#99a7c0"/>
+      <stop offset="30%" stop-color="#ffffff"/>
+      <stop offset="40%" stop-color="#edf4ff"/>
+      <stop offset="55%" stop-color="#7a849a"/>
+      <stop offset="64%" stop-color="#3d4451"/>
+      <stop offset="82%" stop-color="#919baf"/>
+      <stop offset="96%" stop-color="#eff4ff"/>
+      <stop offset="100%" stop-color="#727b8f"/>
+    </linearGradient>
+    <linearGradient id="ctm-lower" gradientUnits="userSpaceOnUse" x1="411" y1="345" x2="487" y2="613">
+      <stop offset="0%" stop-color="#394256"/>
+      <stop offset="9%" stop-color="#8896ad"/>
+      <stop offset="18%" stop-color="#e1e9f8"/>
+      <stop offset="24%" stop-color="#ffffff"/>
+      <stop offset="28%" stop-color="#f7f9ff"/>
+      <stop offset="35%" stop-color="#b0bed3"/>
+      <stop offset="44%" stop-color="#535e74"/>
+      <stop offset="48%" stop-color="#262b38"/>
+      <stop offset="55%" stop-color="#30343f"/>
+      <stop offset="62%" stop-color="#666e80"/>
+      <stop offset="71%" stop-color="#bdc8de"/>
+      <stop offset="77%" stop-color="#f1f5ff"/>
+      <stop offset="82%" stop-color="#ffffff"/>
+      <stop offset="86%" stop-color="#e5ebf6"/>
+      <stop offset="94%" stop-color="#7d879b"/>
+      <stop offset="100%" stop-color="#323a4c"/>
+    </linearGradient>
+    <linearGradient id="ctm-edge" gradientUnits="userSpaceOnUse" x1="287" y1="190" x2="620" y2="250">
+      <stop offset="0%" stop-color="#fdfdff"/>
+      <stop offset="8%" stop-color="#9baec8"/>
+      <stop offset="16%" stop-color="#ffffff"/>
+      <stop offset="25%" stop-color="#bbc3d3"/>
+      <stop offset="35%" stop-color="#ffffff"/>
+      <stop offset="54%" stop-color="#cbd3e1"/>
+      <stop offset="67%" stop-color="#ffffff"/>
+      <stop offset="80%" stop-color="#a7b2c9"/>
+      <stop offset="93%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#d4dcea"/>
+    </linearGradient>
+    <linearGradient id="ctm-rim" gradientUnits="userSpaceOnUse" x1="315" y1="240" x2="615" y2="345">
+      <stop offset="0%" stop-color="#3b485c"/>
+      <stop offset="20%" stop-color="#9ea7b7"/>
+      <stop offset="28%" stop-color="#3c4351"/>
+      <stop offset="55%" stop-color="#717c94"/>
+      <stop offset="73%" stop-color="#333c4a"/>
+      <stop offset="90%" stop-color="#8596ac"/>
+      <stop offset="100%" stop-color="#3d4550"/>
+    </linearGradient>
+  </defs>
+  <g id="ctm-symbol">
+    <g id="ctm-ear-ribbon">
+      <path d="M535 177 C548 143 557 122 596 123 C619 123 637 125 656 110 C639 153 626 173 587 169 C567 167 554 167 539 177 Z" fill="none" stroke="url(#ctm-rim)" stroke-width="6.5"/>
+      <path d="M535 177 C548 143 557 122 596 123 C619 123 637 125 656 110 C639 153 626 173 587 169 C567 167 554 167 539 177 Z" fill="none" stroke="url(#ctm-edge)" stroke-width="4.5"/>
+      <path d="M535 177 C548 143 557 122 596 123 C619 123 637 125 656 110 C639 153 626 173 587 169 C567 167 554 167 539 177 Z" fill="url(#ctm-ear)" stroke="url(#ctm-rim)" stroke-width="1.15"/>
+    </g>
+    <g id="ctm-upper-ribbon">
+      <path d="M422 328 C375 296 348 271 348 242 C348 210 389 181 461 131 C472 123 477 123 489 132 C536 166 564 187 564 219 C564 257 519 298 448 349 L429 335 C488 296 522 267 522 238 C522 211 495 193 444 154 C414 177 394 200 394 224 C394 251 419 273 457 302 Z" fill="none" stroke="url(#ctm-rim)" stroke-width="6.5"/>
+      <path d="M422 328 C375 296 348 271 348 242 C348 210 389 181 461 131 C472 123 477 123 489 132 C536 166 564 187 564 219 C564 257 519 298 448 349 L429 335 C488 296 522 267 522 238 C522 211 495 193 444 154 C414 177 394 200 394 224 C394 251 419 273 457 302 Z" fill="none" stroke="url(#ctm-edge)" stroke-width="4.5"/>
+      <path d="M422 328 C375 296 348 271 348 242 C348 210 389 181 461 131 C472 123 477 123 489 132 C536 166 564 187 564 219 C564 257 519 298 448 349 L429 335 C488 296 522 267 522 238 C522 211 495 193 444 154 C414 177 394 200 394 224 C394 251 419 273 457 302 Z" fill="url(#ctm-upper)" stroke="url(#ctm-rim)" stroke-width="1.15"/>
+    </g>
+    <g id="ctm-fold-ribbon">
+      <path d="M404 318 C391 341 408 361 452 377 L402 399 C361 383 357 347 404 318 Z" fill="none" stroke="url(#ctm-rim)" stroke-width="6.5"/>
+      <path d="M404 318 C391 341 408 361 452 377 L402 399 C361 383 357 347 404 318 Z" fill="none" stroke="url(#ctm-edge)" stroke-width="4.5"/>
+      <path d="M404 318 C391 341 408 361 452 377 L402 399 C361 383 357 347 404 318 Z" fill="url(#ctm-fold)" stroke="url(#ctm-rim)" stroke-width="1.15"/>
+    </g>
+    <g id="ctm-lower-ribbon">
+      <path d="M456 355 L488 331 C573 370 622 399 622 463 C622 545 519 611 414 611 C343 611 289 582 289 523 C289 459 359 426 473 379 L496 393 C403 418 344 453 344 511 C344 561 388 593 446 593 C511 593 568 545 568 482 C568 419 512 388 456 355 Z" fill="none" stroke="url(#ctm-rim)" stroke-width="6.5"/>
+      <path d="M456 355 L488 331 C573 370 622 399 622 463 C622 545 519 611 414 611 C343 611 289 582 289 523 C289 459 359 426 473 379 L496 393 C403 418 344 453 344 511 C344 561 388 593 446 593 C511 593 568 545 568 482 C568 419 512 388 456 355 Z" fill="none" stroke="url(#ctm-edge)" stroke-width="4.5"/>
+      <path d="M456 355 L488 331 C573 370 622 399 622 463 C622 545 519 611 414 611 C343 611 289 582 289 523 C289 459 359 426 473 379 L496 393 C403 418 344 453 344 511 C344 561 388 593 446 593 C511 593 568 545 568 482 C568 419 512 388 456 355 Z" fill="url(#ctm-lower)" stroke="url(#ctm-rim)" stroke-width="1.15"/>
+    </g>
+  </g>
+</svg>

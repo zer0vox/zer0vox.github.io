@@ -1,13 +1,7 @@
 import { useEffect, useState } from 'react'
 
-// The site's loading state: a liquid chrome (near-black surface, a few
-// screen-blended specular pools, a contrast/saturate grade) poured into a small
-// morphing blob. Using a material rather than a stock spinner is the point: a loader is the first thing a
-// first-time visitor sees, and it should already be the site.
-//
-// Styles live in index.css under "Liquid chrome loader". The boot phase in
-// index.html carries its own copy of them, for the part of the load that
-// happens before any stylesheet exists.
+// The established Continuum artwork is shared with the pre-React boot screen.
+// Full-screen states use the lockup; inline states use the compact symbol.
 
 // Long enough for the opacity transition in the stylesheet to finish (.5s)
 // before the node leaves the tree, so the fade-out is never cut short.
@@ -68,25 +62,14 @@ export default function LiquidLoader({ show = true, label = 'Loading', inline = 
       aria-live="polite"
       data-shown={shown ? '' : undefined}
     >
-      <span className="ghb-blob-holder" aria-hidden="true">
-        <span className="ghb-blob">
-          {/* The filtered surface is its own box, fully opaque, so the grade
-              never has a semi-transparent edge to work on — contrast() on one
-              crushes the alpha and leaves a grey rim around the silhouette.
-              The clipping to the blob shape happens on the unfiltered parent. */}
-          <span className="ghb-blob-metal">
-            <span className="ghb-blob-flow" />
-            <span className="ghb-blob-ribbon" />
-            <span className="ghb-blob-sheen" />
-          </span>
-        </span>
-      </span>
-      {/* aria-hidden: the wordmark is the same one in the nav and in the page
-          title, and a screen reader has already been told where it is. The
-          caption below is the part that carries information. */}
-      {inline ? null : (
-        <span className="ghb-loader-mark" aria-hidden="true">greenhueblues</span>
-      )}
+      <img
+        className="ghb-loader-logo"
+        src={inline ? '/brand/The-Continuum-Symbol.svg' : '/brand/The-Continuum-greenhueblues.svg'}
+        width={inline ? 572 : 1838}
+        height={inline ? 572 : 598}
+        alt=""
+        aria-hidden="true"
+      />
       <span className="ghb-loader-caption">{label}</span>
     </div>
   )

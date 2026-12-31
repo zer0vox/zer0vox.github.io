@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="242 62 1838 598" width="1838" height="598" role="img" aria-labelledby="ghb-c-title" stroke-linejoin="round">
+  <title id="ghb-c-title">greenhueblues — The Continuum with wordmark</title>
+  <desc>Interwoven lowercase g in polished silver chrome with italic greenhueblues lettering.</desc>
+  <defs>
+    <linearGradient id="ghb-c-ear" gradientUnits="userSpaceOnUse" x1="543" y1="128" x2="557" y2="184">
+      <stop offset="0%" stop-color="#657383"/>
+      <stop offset="17%" stop-color="#c3d0e2"/>
+      <stop offset="32%" stop-color="#ffffff"/>
+      <stop offset="39%" stop-color="#f4f8ff"/>
+      <stop offset="60%" stop-color="#8a96ab"/>
+      <stop offset="68%" stop-color="#3d475b"/>
+      <stop offset="80%" stop-color="#969fb0"/>
+      <stop offset="96%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#81889b"/>
+    </linearGradient>
+    <linearGradient id="ghb-c-upper" gradientUnits="userSpaceOnUse" x1="439" y1="121" x2="496" y2="338">
+      <stop offset="0%" stop-color="#3e475b"/>
+      <stop offset="9%" stop-color="#798397"/>
+      <stop offset="17%" stop-color="#d2daea"/>
+      <stop offset="26%" stop-color="#ffffff"/>
+      <stop offset="31%" stop-color="#f3f7ff"/>
+      <stop offset="43%" stop-color="#a3b1c7"/>
+      <stop offset="52%" stop-color="#4b5366"/>
+      <stop offset="56%" stop-color="#272c39"/>
+      <stop offset="62%" stop-color="#414651"/>
+      <stop offset="73%" stop-color="#9ca7ba"/>
+      <stop offset="80%" stop-color="#e4e9f2"/>
+      <stop offset="86%" stop-color="#ffffff"/>
+      <stop offset="90%" stop-color="#e5e9f3"/>
+      <stop offset="100%" stop-color="#4b556b"/>
+    </linearGradient>
+    <linearGradient id="ghb-c-fold" gradientUnits="userSpaceOnUse" x1="397" y1="317" x2="416" y2="398">
+      <stop offset="0%" stop-color="#384354"/>
+      <stop offset="18%" stop-color="#99a7c0"/>
+      <stop offset="30%" stop-color="#ffffff"/>
+      <stop offset="40%" stop-color="#edf4ff"/>
+      <stop offset="55%" stop-color="#7a849a"/>
+      <stop offset="64%" stop-color="#3d4451"/>
+      <stop offset="82%" stop-color="#919baf"/>
+      <stop offset="96%" stop-color="#eff4ff"/>
+      <stop offset="100%" stop-color="#727b8f"/>
+    </linearGradient>
+    <linearGradient id="ghb-c-lower" gradientUnits="userSpaceOnUse" x1="411" y1="345" x2="487" y2="613">
+      <stop offset="0%" stop-color="#394256"/>
+      <stop offset="9%" stop-color="#8896ad"/>
+      <stop offset="18%" stop-color="#e1e9f8"/>
+      <stop offset="24%" stop-color="#ffffff"/>
+      <stop offset="28%" stop-color="#f7f9ff"/>
+      <stop offset="35%" stop-color="#b0bed3"/>
+      <stop offset="44%" stop-color="#535e74"/>
+      <stop offset="48%" stop-color="#262b38"/>
+      <stop offset="55%" stop-color="#30343f"/>
+      <stop offset="62%" stop-color="#666e80"/>
+      <stop offset="71%" stop-color="#bdc8de"/>
+      <stop offset="77%" stop-color="#f1f5ff"/>
+      <stop offset="82%" stop-color="#ffffff"/>
+      <stop offset="86%" stop-color="#e5ebf6"/>
+      <stop offset="94%" stop-color="#7d879b"/>
+      <stop offset="100%" stop-color="#323a4c"/>
+    </linearGradient>
+    <linearGradient id="ghb-c-edge" gradientUnits="userSpaceOnUse" x1="287" y1="190" x2="620" y2="250">
+      <stop offset="0%" stop-color="#fdfdff"/>
+      <stop offset="8%" stop-color="#9baec8"/>
+      <stop offset="16%" stop-color="#ffffff"/>
+      <stop offset="25%" stop-color="#bbc3d3"/>
+      <stop offset="35%" stop-color="#ffffff"/>
+      <stop offset="54%" stop-color="#cbd3e1"/>
+      <stop offset="67%" stop-color="#ffffff"/>
+      <stop offset="80%" stop-color="#a7b2c9"/>
+      <stop offset="93%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#d4dcea"/>
+    </linearGradient>
+    <linearGradient id="ghb-c-rim" gradientUnits="userSpaceOnUse" x1="315" y1="240" x2="615" y2="345">
+      <stop offset="0%" stop-color="#3b485c"/>
+      <stop offset="20%" stop-color="#9ea7b7"/>
+      <stop offset="28%" stop-color="#3c4351"/>
+      <stop offset="55%" stop-color="#717c94"/>
+      <stop offset="73%" stop-color="#333c4a"/>
+      <stop offset="90%" stop-color="#8596ac"/>
+      <stop offset="100%" stop-color="#3d4550"/>
+    </linearGradient>
+    <linearGradient id="ghb-c-type" gradientUnits="userSpaceOnUse" x1="0" y1="251" x2="0" y2="477">
+      <stop offset="0%" stop-color="#768396"/>
+      <stop offset="9%" stop-color="#eff5ff"/>
+      <stop offset="17%" stop-color="#ffffff"/>
+      <stop offset="27%" stop-color="#c1cbe0"/>
+      <stop offset="34%" stop-color="#8a98b1"/>
+      <stop offset="42%" stop-color="#e1e8f6"/>
+      <stop offset="46%" stop-color="#ffffff"/>
+      <stop offset="49%" stop-color="#f2f6ff"/>
+      <stop offset="56%" stop-color="#8b97ad"/>
+      <stop offset="59%" stop-color="#66738c"/>
+      <stop offset="64%" stop-color="#8994a8"/>
+      <stop offset="72%" stop-color="#d7e1f1"/>
+      <stop offset="77%" stop-color="#ffffff"/>
+      <stop offset="87%" stop-color="#abb6cb"/>
+      <stop offset="96%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#7f8798"/>
+    </linearGradient>
+    <linearGradient id="ghb-c-typeEdge" gradientUnits="userSpaceOnUse" x1="0" y1="250" x2="0" y2="478">
+      <stop offset="0%" stop-color="#515972"/>
+      <stop offset="26%" stop-color="#8a94ab"/>
+      <stop offset="41%" stop-color="#515b6b"/>
+      <stop offset="60%" stop-color="#a9b1c1"/>
+      <stop offset="74%" stop-color="#535f73"/>
+      <stop offset="90%" stop-color="#8c9ab2"/>
+      <stop offset="100%" stop-color="#596882"/>
+    </linearGradient>
+  </defs>
+  <g id="ghb-c-symbol">
+    <g id="ghb-c-ear-ribbon">
+      <path d="M535 177 C548 143 557 122 596 123 C619 123 637 125 656 110 C639 153 626 173 587 169 C567 167 554 167 539 177 Z" fill="none" stroke="url(#ghb-c-rim)" stroke-width="6.5"/>
+      <path d="M535 177 C548 143 557 122 596 123 C619 123 637 125 656 110 C639 153 626 173 587 169 C567 167 554 167 539 177 Z" fill="none" stroke="url(#ghb-c-edge)" stroke-width="4.5"/>
+      <path d="M535 177 C548 143 557 122 596 123 C619 123 637 125 656 110 C639 153 626 173 587 169 C567 167 554 167 539 177 Z" fill="url(#ghb-c-ear)" stroke="url(#ghb-c-rim)" stroke-width="1.15"/>
+    </g>
+    <g id="ghb-c-upper-ribbon">
+      <path d="M422 328 C375 296 348 271 348 242 C348 210 389 181 461 131 C472 123 477 123 489 132 C536 166 564 187 564 219 C564 257 519 298 448 349 L429 335 C488 296 522 267 522 238 C522 211 495 193 444 154 C414 177 394 200 394 224 C394 251 419 273 457 302 Z" fill="none" stroke="url(#ghb-c-rim)" stroke-width="6.5"/>
+      <path d="M422 328 C375 296 348 271 348 242 C348 210 389 181 461 131 C472 123 477 123 489 132 C536 166 564 187 564 219 C564 257 519 298 448 349 L429 335 C488 296 522 267 522 238 C522 211 495 193 444 154 C414 177 394 200 394 224 C394 251 419 273 457 302 Z" fill="none" stroke="url(#ghb-c-edge)" stroke-width="4.5"/>
+      <path d="M422 328 C375 296 348 271 348 242 C348 210 389 181 461 131 C472 123 477 123 489 132 C536 166 564 187 564 219 C564 257 519 298 448 349 L429 335 C488 296 522 267 522 238 C522 211 495 193 444 154 C414 177 394 200 394 224 C394 251 419 273 457 302 Z" fill="url(#ghb-c-upper)" stroke="url(#ghb-c-rim)" stroke-width="1.15"/>
+    </g>
+    <g id="ghb-c-fold-ribbon">
+      <path d="M404 318 C391 341 408 361 452 377 L402 399 C361 383 357 347 404 318 Z" fill="none" stroke="url(#ghb-c-rim)" stroke-width="6.5"/>
+      <path d="M404 318 C391 341 408 361 452 377 L402 399 C361 383 357 347 404 318 Z" fill="none" stroke="url(#ghb-c-edge)" stroke-width="4.5"/>
+      <path d="M404 318 C391 341 408 361 452 377 L402 399 C361 383 357 347 404 318 Z" fill="url(#ghb-c-fold)" stroke="url(#ghb-c-rim)" stroke-width="1.15"/>
+    </g>
+    <g id="ghb-c-lower-ribbon">
+      <path d="M456 355 L488 331 C573 370 622 399 622 463 C622 545 519 611 414 611 C343 611 289 582 289 523 C289 459 359 426 473 379 L496 393 C403 418 344 453 344 511 C344 561 388 593 446 593 C511 593 568 545 568 482 C568 419 512 388 456 355 Z" fill="none" stroke="url(#ghb-c-rim)" stroke-width="6.5"/>
+      <path d="M456 355 L488 331 C573 370 622 399 622 463 C622 545 519 611 414 611 C343 611 289 582 289 523 C289 459 359 426 473 379 L496 393 C403 418 344 453 344 511 C344 561 388 593 446 593 C511 593 568 545 568 482 C568 419 512 388 456 355 Z" fill="none" stroke="url(#ghb-c-edge)" stroke-width="4.5"/>
+      <path d="M456 355 L488 331 C573 370 622 399 622 463 C622 545 519 611 414 611 C343 611 289 582 289 523 C289 459 359 426 473 379 L496 393 C403 418 344 453 344 511 C344 561 388 593 446 593 C511 593 568 545 568 482 C568 419 512 388 456 355 Z" fill="url(#ghb-c-lower)" stroke="url(#ghb-c-rim)" stroke-width="1.15"/>
+    </g>
+  </g>
+  <g id="greenhueblues-wordmark" fill="url(#ghb-c-type)" stroke="url(#ghb-c-typeEdge)" stroke-width="0.85" fill-rule="evenodd">
+    <path id="letter-1-g" transform="translate(-5 0)" d="M885 317 L914 302 L909 318 L888 318 C902 332 889 359 861 370 C851 374 843 375 835 375 C821 380 813 384 813 391 C813 400 830 401 852 405 C872 409 880 416 880 429 C880 456 845 480 805 480 C780 480 763 470 763 453 C763 435 782 423 811 414 C793 406 796 387 831 374 C817 371 811 363 811 352 C811 329 837 310 863 310 C872 310 880 313 885 317 Z M844 373 C862 373 878 348 878 327 C878 317 872 312 863 312 C845 312 827 336 827 357 C827 368 833 373 844 373 Z M815 415 C792 423 780 436 780 453 C780 468 792 477 811 477 C838 477 864 459 864 439 C864 420 836 422 815 415 Z"/>
+    <path id="letter-2-r" d="M884 415 C895 414 897 411 901 400 L927 327 C930 317 926 317 913 317 L914 315 C925 315 938 313 949 310 L934 352 C951 325 967 310 978 310 C991 310 988 327 979 327 C975 327 976 322 968 322 C957 322 936 350 929 368 L917 402 C914 412 917 414 929 415 L928 417 H883 Z"/>
+    <path id="letter-3-e" d="M985 367 C978 392 986 409 1007 409 C1020 409 1033 401 1047 385 L1049 386 C1031 409 1016 420 996 420 C977 420 967 407 967 388 C967 353 1004 310 1040 310 C1053 310 1060 315 1060 324 C1060 342 1029 357 985 367 Z M986 364 C1021 356 1045 340 1045 322 C1045 315 1041 312 1035 312 C1019 312 997 332 986 364 Z"/>
+    <path id="letter-4-e" transform="translate(90 0)" d="M985 367 C978 392 986 409 1007 409 C1020 409 1033 401 1047 385 L1049 386 C1031 409 1016 420 996 420 C977 420 967 407 967 388 C967 353 1004 310 1040 310 C1053 310 1060 315 1060 324 C1060 342 1029 357 985 367 Z M986 364 C1021 356 1045 340 1045 322 C1045 315 1041 312 1035 312 C1019 312 997 332 986 364 Z"/>
+    <path id="letter-5-n" d="M1135 415 C1146 414 1149 411 1153 400 L1178 328 C1182 317 1177 317 1164 317 L1165 315 C1176 315 1189 313 1200 310 L1186 350 C1205 325 1226 310 1242 310 C1258 310 1259 323 1253 340 L1232 398 C1226 415 1238 405 1254 391 L1256 393 C1240 409 1227 418 1219 418 C1210 418 1211 409 1215 398 L1236 340 C1241 326 1238 319 1229 319 C1218 319 1198 336 1185 354 L1168 402 C1165 412 1168 414 1180 415 L1179 417 H1134 Z"/>
+    <path id="letter-6-h" d="M1251 415 C1262 414 1265 411 1269 400 L1315 270 C1319 259 1314 258 1298 258 L1299 256 C1311 256 1327 252 1338 248 L1302 350 C1321 325 1342 310 1358 310 C1374 310 1375 323 1369 340 L1348 398 C1342 415 1354 405 1367 393 L1369 395 C1356 409 1343 418 1335 418 C1326 418 1327 409 1331 398 L1352 340 C1357 326 1354 319 1345 319 C1334 319 1314 336 1301 354 L1284 402 C1281 412 1284 414 1296 415 L1295 417 H1250 Z"/>
+    <path id="letter-7-u" d="M1384 317 L1385 315 C1396 315 1409 313 1420 310 L1396 379 C1389 400 1394 409 1405 409 C1417 409 1434 394 1446 376 L1463 328 C1467 317 1462 317 1449 317 L1450 315 C1461 315 1474 313 1485 310 L1454 398 C1448 415 1460 405 1476 391 L1478 393 C1462 409 1449 418 1441 418 C1432 418 1433 409 1437 398 L1443 383 C1429 403 1410 420 1394 420 C1376 420 1371 404 1379 381 L1398 328 C1402 317 1397 317 1384 317 Z"/>
+    <path id="letter-8-e" transform="translate(517 0)" d="M985 367 C978 392 986 409 1007 409 C1020 409 1033 401 1047 385 L1049 386 C1031 409 1016 420 996 420 C977 420 967 407 967 388 C967 353 1004 310 1040 310 C1053 310 1060 315 1060 324 C1060 342 1029 357 985 367 Z M986 364 C1021 356 1045 340 1045 322 C1045 315 1041 312 1035 312 C1019 312 997 332 986 364 Z"/>
+    <path id="letter-9-b" d="M1565 419 L1618 270 C1622 259 1617 258 1601 258 L1602 256 C1614 256 1630 252 1641 248 L1605 350 C1625 323 1645 310 1661 310 C1676 310 1684 320 1684 336 C1684 375 1641 420 1603 420 C1589 420 1585 412 1580 412 C1576 412 1572 415 1567 420 Z M1603 357 L1592 388 C1585 408 1590 418 1605 418 C1630 418 1666 371 1666 337 C1666 326 1661 320 1652 320 C1637 320 1617 337 1603 357 Z"/>
+    <path id="letter-10-l" transform="translate(13 0)" d="M1701 258 L1702 256 C1714 256 1730 252 1741 248 L1688 398 C1682 415 1694 405 1710 391 L1712 393 C1696 409 1683 418 1675 418 C1666 418 1667 409 1671 398 L1718 270 C1722 259 1717 258 1701 258 Z"/>
+    <path id="letter-11-u" transform="translate(360 0)" d="M1384 317 L1385 315 C1396 315 1409 313 1420 310 L1396 379 C1389 400 1394 409 1405 409 C1417 409 1434 394 1446 376 L1463 328 C1467 317 1462 317 1449 317 L1450 315 C1461 315 1474 313 1485 310 L1454 398 C1448 415 1460 405 1476 391 L1478 393 C1462 409 1449 418 1441 418 C1432 418 1433 409 1437 398 L1443 383 C1429 403 1410 420 1394 420 C1376 420 1371 404 1379 381 L1398 328 C1402 317 1397 317 1384 317 Z"/>
+    <path id="letter-12-e" transform="translate(877 0)" d="M985 367 C978 392 986 409 1007 409 C1020 409 1033 401 1047 385 L1049 386 C1031 409 1016 420 996 420 C977 420 967 407 967 388 C967 353 1004 310 1040 310 C1053 310 1060 315 1060 324 C1060 342 1029 357 985 367 Z M986 364 C1021 356 1045 340 1045 322 C1045 315 1041 312 1035 312 C1019 312 997 332 986 364 Z"/>
+    <path id="letter-13-s" transform="translate(8 0)" d="M1924 412 L1936 384 H1938 C1936 405 1947 418 1964 418 C1979 418 1991 408 1991 395 C1991 375 1952 363 1952 341 C1952 322 1972 310 1996 310 C2008 310 2018 313 2025 316 L2013 343 H2011 C2013 323 2007 312 1991 312 C1976 312 1966 320 1966 332 C1966 352 2006 362 2006 386 C2006 405 1986 420 1961 420 C1946 420 1932 416 1924 412 Z"/>
+  </g>
+</svg>

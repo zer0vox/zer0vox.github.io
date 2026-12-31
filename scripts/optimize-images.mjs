@@ -86,7 +86,6 @@ const TARGETS = [
   // Rendered through `filter: grayscale(1)` (Philosophy.css).
   { src: 'src/assets/philosophy/mark-band.jpg',      width: 2200, quality: 76, grayscale: true },
   { src: 'src/assets/philosophy/practice.jpg',       width: 646,  quality: 82 },
-  { src: 'src/assets/philosophy/greenhueblues-mark.png', width: 307, quality: 90, alpha: true },
 
   // The menu drawer's Contact picture.
   { src: 'src/assets/limitless.JPG', width: 1920, quality: 78 },

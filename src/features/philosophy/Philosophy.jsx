@@ -5,10 +5,11 @@ import { SiteNav, SiteFooter } from '../shell/SiteChrome'
 import heroImg from '../../assets/philosophy/hero-ridgeline.webp'
 import markBandImg from '../../assets/philosophy/mark-band.webp'
 import practiceImg from '../../assets/philosophy/practice.webp'
-import markLogo from '../../assets/philosophy/greenhueblues-mark.webp'
 import Moon from './Moon.jsx'
 import { STARS_A, STARS_B } from './sky.js'
 import './Philosophy.css'
+
+const markLogo = '/brand/The-Continuum-greenhueblues.svg'
 
 // The six stages the dial turns through. Devanagari numerals are the design's,
 // and they are also what the particle canvas rasterises.
@@ -727,7 +728,7 @@ export default function Philosophy() {
         <div className="ph-mark-band">
           <span className="ph-mark-text">with resilience. with</span>
           <div className="ph-mark-logo">
-            <img loading="lazy" decoding="async" src={markLogo} alt="greenhueblues" />
+            <img loading="lazy" decoding="async" src={markLogo} width="1838" height="598" alt="greenhueblues" />
           </div>
         </div>
       </section>

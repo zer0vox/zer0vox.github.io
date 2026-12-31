@@ -3,6 +3,11 @@
 Portfolio site for greenhueblues — a personal creative practice based in Kathmandu.
 React + Vite, deployed to GitHub Pages at **[greenhueblues.me](https://greenhueblues.me)**.
 
+## Brand identity
+
+The established identity is **The Continuum**. See [BRAND.md](BRAND.md) for the
+canonical SVGs, usage rules and `npm run build:brand` asset generation.
+
 ## Running it
 
 ### PostHog analytics
@@ -124,10 +129,10 @@ src/
                             and Earth maps
 public/
   CNAME                     custom domain for GitHub Pages
-  favicon.svg               golden-spiral tab icon (PHI construction)
+  favicon.svg               The Continuum symbol (approved SVG)
   favicon-16.png, favicon-32.png  PNG fallback for browsers without SVG icons
   apple-touch-icon.png      iOS home-screen icon (180x180)
-  greenhueblues.png         the wordmark: social share image
+  greenhueblues.png         legacy square preview: The Continuum symbol
   fonts/                    self-hosted woff2 files, declared in src/app/index.css
   models/                   chapter GLBs and the About spacecraft (see MODELS.md)
 scripts/                    asset builders (see Asset scripts)

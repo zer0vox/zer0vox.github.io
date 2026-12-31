@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:brand": "node scripts/build-brand-assets.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "build:earth-maps": "node scripts/build-earth-maps.mjs",

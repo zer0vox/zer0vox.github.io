@@ -95,7 +95,7 @@ export function SiteNav() {
       <a className="skip-link" href="#main" onClick={skipToContent}>Skip to content</a>
       <nav className={pastHero ? 'top is-glass' : 'top'} id="nav" ref={navRef}>
         <div className="inner">
-          <HomeLink className="brand">greenhueblues</HomeLink>
+          <HomeLink className="brand" aria-label="greenhueblues home"><img src="/brand/The-Continuum-greenhueblues.svg" width="1838" height="598" alt="" /></HomeLink>
           <RevealMenu />
         </div>
       </nav>
@@ -135,7 +135,7 @@ function MorseLine({ text }) {
 // variant="home": the home page's closing screen. No column labels and no
 // Home link (it is the page you are on); an empty first row the black hole
 // rests in, then the links and the name edge to edge. The name arrives as a
-// signal: its Morse is keyed in light, then the name fills with light from
+// signal: its Morse is keyed in light, then the original chrome artwork is revealed from
 // above. Both are run by the home scene, so the mount tween below is skipped
 // for it. Every other page gets the default.
 export function SiteFooter({ variant }) {
@@ -164,7 +164,7 @@ export function SiteFooter({ variant }) {
               <SocialTextLinks />
             </div>
           </div>
-          <div className="word">greenhueblues</div>
+          <div className="word"><img src="/brand/The-Continuum-greenhueblues.svg" width="1838" height="598" alt="greenhueblues" /></div>
           <MorseLine text="greenhueblues" />
           <div className="baseline">Copyright 2026. All rights reserved.</div>
         </div>
@@ -191,7 +191,7 @@ export function SiteFooter({ variant }) {
             <SocialTextLinks />
           </div>
         </div>
-        <div className="word" ref={wordRef}>greenhueblues</div>
+        <div className="word" ref={wordRef}><img src="/brand/The-Continuum-greenhueblues.svg" width="1838" height="598" alt="greenhueblues" /></div>
         <div className="baseline">
           <div />
           <div>Copyright 2026. All rights reserved.</div>
